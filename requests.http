@@ -1,0 +1,54 @@
+@api = http://localhost:3000/api
+
+### Saúde da API
+GET {{api}}/health
+
+### Resumo
+GET {{api}}/meta
+
+### Lista de orçamentos
+GET {{api}}/budgets
+
+### Buscar um orçamento existente
+GET {{api}}/budgets/bdg_aws_prod
+
+### Filtrar custos por provedor
+GET {{api}}/charges?provider=AWS&_limit=3
+
+### Criar um orçamento de teste
+# @name orcamentoCriado
+POST {{api}}/budgets
+Content-Type: application/json
+
+{
+  "name": "Orçamento de teste",
+  "provider": "AWS",
+  "monthlyLimit": 500
+}
+
+### Buscar orçamento criado
+GET {{api}}/budgets/{{orcamentoCriado.response.body.$.id}}
+
+### Substituir o orçamento de teste
+PUT {{api}}/budgets/{{orcamentoCriado.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Orçamento atualizado",
+  "provider": "AWS",
+  "monthlyLimit": 700
+}
+
+### Alterar somente um campo
+PATCH {{api}}/budgets/{{orcamentoCriado.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "monthlyLimit": 800
+}
+
+### Apagar orçamento de teste
+DELETE {{api}}/budgets/{{orcamentoCriado.response.body.$.id}}
+
+### Rota inexistente (erro 404)
+GET {{api}}/rota-inexistente

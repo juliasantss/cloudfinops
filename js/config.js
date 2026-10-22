@@ -8,8 +8,10 @@
  * Este módulo não importa nada e não toca no DOM.
  */
 
-/** Endereço do json-server. Ajuste a porta se subir em outra. */
-export const API_BASE = 'http://localhost:3000';
+/** Prefixo das rotas Express, igual ao exemplo do professor. */
+export const API_BASE = typeof window === 'undefined'
+  ? 'http://localhost:3000/api'
+  : `${window.location.origin}/api`;
 
 /** Tempo máximo de espera por resposta, em milissegundos. */
 export const REQUEST_TIMEOUT = 8000;
