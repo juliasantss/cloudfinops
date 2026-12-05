@@ -13,7 +13,7 @@ const TEMAS = ['dark', 'light'];
 export function getTheme() {
   const salvo = localStorage.getItem(THEME_STORAGE_KEY);
   if (TEMAS.includes(salvo)) return salvo;
-  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  return 'dark'; // o dashboard minimalista usa tema escuro por padrao
 }
 
 export function applyTheme(tema) {

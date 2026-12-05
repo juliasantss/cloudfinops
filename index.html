@@ -1,175 +1,69 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+
+<html lang="pt-BR" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Índice — CloudFinOps</title>
-  <meta name="description" content="Índice de navegação do CloudFinOps: plataforma Web de análise e governança de custos de infraestrutura em nuvem." />
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="css/styles.css" />
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Visão geral — CloudFinOps</title>
+<meta content="Índice de navegação do CloudFinOps: plataforma Web de análise e governança de custos de infraestrutura em nuvem." name="description"/>
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="css/styles.css" rel="stylesheet"/>
 </head>
 <body>
-  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<!-- #region topbar (bloco repetido em todas as telas) -->
 
-  <!-- #region topbar (bloco repetido em todas as telas) -->
-  <header class="topbar">
-    <div class="container topbar__inner">
-      <a class="brand" href="index.html">
-        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M7 17.2h9.6a3.3 3.3 0 0 0 .3-6.58A5.3 5.3 0 0 0 7.3 8.9 3.65 3.65 0 0 0 7 17.2Z"
-                fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-          <rect x="9.4" y="10.5" width="1.9" height="5" rx="0.6" fill="#6e9bff" />
-          <rect x="12.2" y="12" width="1.9" height="3.5" rx="0.6" fill="#6e9bff" opacity="0.75" />
-          <rect x="15" y="13.5" width="1.9" height="2" rx="0.6" fill="#6e9bff" opacity="0.5" />
-        </svg>
-        Cloud<span class="brand__fin">FinOps</span>
-      </a>
-      <p class="topbar__meta">3 contas AWS · us-east-1, sa-east-1</p>
-    </div>
-  </header>
 
-  <nav class="mainnav" aria-label="Navegação principal">
-    <div class="container">
-      <ul class="mainnav__list">
-        <li><a class="mainnav__link" href="dashboard.html">Dashboard</a></li>
-        <li><a class="mainnav__link" href="costs.html">Custos</a></li>
-        <li><a class="mainnav__link" href="anomalies.html">Anomalias</a></li>
-        <li><a class="mainnav__link" href="recommendations.html">Recomendações</a></li>
-        <li><a class="mainnav__link" href="budgets.html">Orçamentos</a></li>
-        <li><a class="mainnav__link" href="governance.html">Governança</a></li>
-          <li><a class="mainnav__link" href="calculator.html">Simulador</a></li>
-      </ul>
-    </div>
-  </nav>
-  <!-- #endregion topbar -->
+<!-- #endregion topbar -->
+<svg aria-hidden="true" class="app-sprite" xmlns="http://www.w3.org/2000/svg"><defs><symbol fill="none" id="i-cloud" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M20 16.2a4.2 4.2 0 0 0-1.3-8.1A7 7 0 0 0 5.3 10 4 4 0 0 0 6 18h13"></path></symbol><symbol fill="none" id="i-home" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3z"></path><path d="M9 20v-7h6v7"></path></symbol><symbol fill="none" id="i-cost" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="10" rx="1" width="4" x="3" y="11"></rect><rect height="16" rx="1" width="4" x="10" y="5"></rect><rect height="19" rx="1" width="4" x="17" y="2"></rect></symbol><symbol fill="none" id="i-wallet" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="15" rx="3" width="18" x="3" y="6"></rect><path d="M3 10V6a3 3 0 0 1 3-3h12"></path><path d="M16 14h5v4h-5a2 2 0 0 1 0-4z"></path></symbol><symbol fill="none" id="i-alert" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m12 3 10 18H2L12 3z"></path><path d="M12 9v5m0 3v.1"></path></symbol><symbol fill="none" id="i-bulb" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M9 18h6m-6 3h6M7 14a7 7 0 1 1 10 0l-2 3H9z"></path></symbol><symbol fill="none" id="i-shield" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m12 2 9 4v6c0 5-3.6 8.3-9 10-5.4-1.7-9-5-9-10V6z"></path><path d="m9 12 2 2 4-4"></path></symbol><symbol fill="none" id="i-calculator" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="20" rx="2" width="16" x="4" y="2"></rect><path d="M8 6h8M8 11h2m4 0h2m-8 4h2m4 0h2"></path></symbol><symbol fill="none" id="i-info" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 11v6m0-10v.1"></path></symbol><symbol fill="none" id="i-users" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 2 4v1"></path></symbol><symbol fill="none" id="i-menu" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></symbol><symbol fill="none" id="i-search" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></symbol><symbol fill="none" id="i-bell" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10"></path><path d="M10 21h4"></path></symbol><symbol fill="none" id="i-sun" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></symbol><symbol fill="none" id="i-moon" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"></path></symbol><symbol fill="none" id="i-arrow" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"></path></symbol><symbol fill="none" id="i-chevron" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol><symbol fill="none" id="i-calendar" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="5"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></symbol><symbol fill="none" id="i-chart" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 19V5m0 14h17M7 15l5-5 4 3 5-7"></path></symbol><symbol fill="none" id="i-pie" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v10h10A10 10 0 1 1 12 2zm3 0a10 10 0 0 1 7 7h-7z"></path></symbol><symbol fill="none" id="i-leaf" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M20 4C10 4 4 8 4 16a5 5 0 0 0 5 5c8 0 12-6 11-17Z"></path><path d="M6 19c2-4 6-7 11-10"></path></symbol><symbol fill="none" id="i-activity" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"></path></symbol><symbol fill="none" id="i-book" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="18" rx="2" width="16" x="4" y="3"></rect><path d="M8 7h8M8 12h8"></path></symbol></defs></svg>
+<div class="mobile-shade" data-close-sidebar=""></div>
+<aside aria-label="Menu lateral" class="app-sidebar" id="app-sidebar">
+<a class="app-logo" href="index.html"><svg aria-hidden="true" class="app-icon"><use href="#i-cloud"></use></svg><span>Cloud<strong>FinOps</strong></span></a>
+<div class="sidebar-label">GERENCIAMENTO</div>
+<nav aria-label="Navegação principal" class="side-links"><a aria-current="page" class="side-link" href="index.html"><svg aria-hidden="true" class="app-icon"><use href="#i-home"></use></svg><span>Início</span></a><a class="side-link" href="costs.html"><svg aria-hidden="true" class="app-icon"><use href="#i-cost"></use></svg><span>Custos</span></a><a class="side-link" href="budgets.html"><svg aria-hidden="true" class="app-icon"><use href="#i-wallet"></use></svg><span>Orçamentos</span></a><a class="side-link" href="anomalies.html"><svg aria-hidden="true" class="app-icon"><use href="#i-alert"></use></svg><span>Anomalias</span></a><a class="side-link" href="recommendations.html"><svg aria-hidden="true" class="app-icon"><use href="#i-bulb"></use></svg><span>Recomendações</span></a><a class="side-link" href="governance.html"><svg aria-hidden="true" class="app-icon"><use href="#i-shield"></use></svg><span>Governança</span></a><a class="side-link" href="calculator.html"><svg aria-hidden="true" class="app-icon"><use href="#i-calculator"></use></svg><span>Simulador</span></a><a class="side-link" href="sobre.html"><svg aria-hidden="true" class="app-icon"><use href="#i-info"></use></svg><span>Sobre o projeto</span></a></nav>
+<div class="sidebar-foot"><span class="pulse"></span> Ambiente de demonstração<br/><small>Dados sintéticos · FOCUS 1.4</small></div>
+</aside>
+<header class="app-topbar">
+<button aria-label="Abrir menu" class="mobile-menu icon-button" data-open-sidebar=""><svg aria-hidden="true" class="app-icon"><use href="#i-menu"></use></svg></button>
+<form autocomplete="off" class="quick-search" id="quick-search-form" role="search">
+<svg aria-hidden="true" class="app-icon"><use href="#i-search"></use></svg>
+<input aria-controls="quick-results" aria-expanded="false" aria-label="Buscar páginas do CloudFinOps" id="quick-search" placeholder="Buscar uma página..." type="search"/>
+<div class="quick-results" hidden="" id="quick-results"></div>
+</form>
+<div class="topbar-actions">
+<span class="top-period" id="top-period"><svg aria-hidden="true" class="app-icon"><use href="#i-calendar"></use></svg> <span>Dados de demonstração</span></span>
+<a aria-label="Ver anomalias" class="icon-button notification" href="anomalies.html"><svg aria-hidden="true" class="app-icon"><use href="#i-bell"></use></svg><i></i></a>
+<button aria-label="Alternar tema" class="icon-button theme-icon" data-theme-toggle="" title="Alternar tema" type="button"><svg aria-hidden="true" class="app-icon"><use href="#i-moon"></use></svg></button>
+<div class="session app-session" id="session-controls"></div>
+</div>
+</header><main class="page app-main dashboard-main" id="conteudo">
+<div class="container app-page-content">
+<section class="welcome-row">
+<div><div class="eyebrow">PAINEL DE CONTROLE <span class="eyebrow-dot"></span> MULTICLOUD</div><h1 id="welcome-title">Visão geral dos custos</h1>
+<p>Monitore seus gastos na nuvem, identifique desvios e encontre oportunidades de economia.</p>
+<p aria-live="polite" class="data-context" id="dash-context"></p></div>
+<a class="welcome-action" href="recommendations.html"><svg aria-hidden="true" class="app-icon"><use href="#i-bulb"></use></svg><span><strong>Otimize sua infraestrutura</strong><small>Explore ações para reduzir os custos de nuvem.</small></span><svg aria-hidden="true" class="app-icon"><use href="#i-arrow"></use></svg></a>
+</section>
+<section aria-label="Indicadores principais"><div aria-live="polite" class="summary-kpis" id="dash-kpis"><p>Carregando indicadores...</p></div></section>
+<div class="dashboard-visual-grid">
+<section aria-labelledby="trend-title" class="app-panel panel-trend"><div class="panel-heading"><div><h2 id="trend-title">Tendência de custos</h2><p>Histórico consolidado dos provedores</p></div><label class="control-inline"><span class="sr-only">Visualização do gráfico</span><select id="dash-chart-mode"><option value="monthly">Mensal</option><option value="daily">Diário</option></select></label></div><div class="chart-stage" id="dash-chart"><p>Carregando gráfico...</p></div></section>
+<section aria-labelledby="distribution-title" class="app-panel panel-distribution"><div class="panel-heading"><div><h2 id="distribution-title">Distribuição por serviço</h2><p>Participação no mês fechado</p></div><a class="small-link" href="costs.html">Detalhes <svg aria-hidden="true" class="app-icon"><use href="#i-arrow"></use></svg></a></div><div class="distribution-stage" id="dash-donut"><p>Carregando distribuição...</p></div></section>
+</div>
+<div class="dashboard-bottom-grid">
+<section aria-labelledby="budget-title" class="app-panel"><div class="panel-heading"><h2 id="budget-title">Orçamentos</h2><a class="small-link" href="budgets.html">Ver todos <svg aria-hidden="true" class="app-icon"><use href="#i-arrow"></use></svg></a></div><div class="dashboard-list" id="dash-budgets"></div></section>
+<section aria-labelledby="alerts-title" class="app-panel"><div class="panel-heading"><h2 id="alerts-title">Anomalias recentes</h2><a class="small-link" href="anomalies.html">Ver todas <svg aria-hidden="true" class="app-icon"><use href="#i-arrow"></use></svg></a></div><div class="dashboard-list" id="dash-alerts"></div></section>
+<section aria-labelledby="recommendations-title" class="app-panel"><div class="panel-heading"><h2 id="recommendations-title">Recomendações</h2><a class="small-link" href="recommendations.html">Ver todas <svg aria-hidden="true" class="app-icon"><use href="#i-arrow"></use></svg></a></div><div class="dashboard-list" id="dash-recs"></div></section>
+</div>
+<div class="dashboard-details">
+<section aria-labelledby="services-title" class="app-panel"><div class="panel-heading"><div><h2 id="services-title">Principais custos por serviço</h2><p>Detalhamento do último mês fechado</p></div><a class="small-link" href="costs.html">Analisar custos <svg aria-hidden="true" class="app-icon"><use href="#i-arrow"></use></svg></a></div><div class="app-detail-filters" id="dash-costs-filter"></div><div id="dash-costs"></div></section>
+<section aria-labelledby="governance-title" class="app-panel"><div class="panel-heading"><div><h2 id="governance-title">Governança de tags</h2><p>Verificação de identificação dos recursos</p></div><a class="small-link" href="governance.html">Ver inventário <svg aria-hidden="true" class="app-icon"><use href="#i-arrow"></use></svg></a></div><div id="dash-governance"></div></section>
+</div>
+<p class="demo-disclaimer">Os dados exibidos são sintéticos, para fins acadêmicos. Valores em USD, sem conexão real com provedores de nuvem.</p>
+</div>
+</main>
+<!-- #region footer (bloco repetido em todas as telas) -->
 
-  <main id="conteudo" class="page">
-    <div class="container">
-      <section class="hero" aria-labelledby="hero-titulo">
-        <div>
-          <h1 id="hero-titulo" class="sr-only">CloudFinOps</h1>
-          <img class="hero__logo" src="assets/logo.svg" alt="CloudFinOps" width="232" height="48" />
-          <p class="hero__pitch">
-            Plataforma Web para <strong>análise e governança de custos de infraestrutura em nuvem</strong>.
-            Boa parte do desperdício em ambientes AWS nasce de decisões de rede — NAT Gateways mal roteados,
-            transferência entre regiões, endereços elásticos ociosos — e fica invisível até a fatura fechar.
-            O CloudFinOps organiza esse diagnóstico em uma trilha única: <strong>ver, detectar e agir</strong>.
-          </p>
-        </div>
-        <div class="hero__facts">
-          <p class="hero__fact"><span>Disciplina</span><b>Desenvolvimento Web · 2026.2</b></p>
-          <p class="hero__fact"><span>Curso</span><b>CST em Redes de Computadores · IFPB</b></p>
-          <p class="hero__fact"><span>Etapa</span><b>Concepção e interface estática</b></p>
-          <p class="hero__fact"><span>Tecnologias</span><b>HTML5, CSS3, SVG</b></p>
-          <p class="hero__fact"><span>Telas</span><b><span class="num">7</span></b></p>
-          <p class="hero__fact"><span>Dados</span><b>Fictícios (mock)</b></p>
-          <a class="screen" href="calculator.html">
-            <span class="screen__file">calculator.html</span>
-            <span class="screen__name">Simulador</span>
-            <span class="screen__desc">Comparação de custo da mesma carga entre AWS, Azure e Google Cloud, sobre catálogo de preços versionado, com cenários salvos.</span>
-            <span class="screen__go">Abrir tela →</span>
-          </a>
-          <a class="screen" href="login.html">
-            <span class="screen__file">login.html</span>
-            <span class="screen__name">Acesso</span>
-            <span class="screen__desc">Tela de acesso e seleção do perfil de visualização: Executivo, FinOps ou Engenharia.</span>
-            <span class="screen__go">Abrir tela →</span>
-          </a>
-        </div>
-      </section>
-
-      <section class="section" aria-labelledby="telas-titulo">
-        <div class="section__head">
-          <h2 id="telas-titulo">Telas da aplicação</h2>
-          <p class="section__note">clique para navegar</p>
-        </div>
-        <div class="screens">
-          <a class="screen" href="dashboard.html">
-            <span class="screen__file">dashboard.html</span>
-            <span class="screen__name">Dashboard</span>
-            <span class="screen__desc">Visão consolidada do período: custo acumulado, projeção de fechamento, economia potencial, FinOps Score, evolução mensal, alertas e governança de tags.</span>
-            <span class="screen__go">Abrir tela →</span>
-          </a>
-          <a class="screen" href="costs.html">
-            <span class="screen__file">costs.html</span>
-            <span class="screen__name">Custos</span>
-            <span class="screen__desc">Análise detalhada por serviço, ambiente, conta e região, com filtros combináveis e comparação com o período anterior.</span>
-            <span class="screen__go">Abrir tela →</span>
-          </a>
-          <a class="screen" href="anomalies.html">
-            <span class="screen__file">anomalies.html</span>
-            <span class="screen__name">Anomalias</span>
-            <span class="screen__desc">Desvios de gasto em relação à linha de base histórica, classificados por severidade e acompanhados por status de tratamento.</span>
-            <span class="screen__go">Abrir tela →</span>
-          </a>
-          <a class="screen" href="recommendations.html">
-            <span class="screen__file">recommendations.html</span>
-            <span class="screen__name">Recomendações</span>
-            <span class="screen__desc">Oportunidades de otimização priorizadas por economia estimada, com diagnóstico, ação sugerida e risco de execução.</span>
-            <span class="screen__go">Abrir tela →</span>
-          </a>
-          <a class="screen" href="budgets.html">
-            <span class="screen__file">budgets.html</span>
-            <span class="screen__name">Orçamentos</span>
-            <span class="screen__desc">Acompanhamento de orçamento por escopo, com consumo acumulado, projeção de fechamento e alerta antecipado de estouro.</span>
-            <span class="screen__go">Abrir tela →</span>
-          </a>
-          <a class="screen" href="governance.html">
-            <span class="screen__file">governance.html</span>
-            <span class="screen__name">Governança</span>
-            <span class="screen__desc">Inventário de recursos, taxonomia das tags obrigatórias, conformidade por chave e custo que não pode ser atribuído a nenhuma equipe.</span>
-            <span class="screen__go">Abrir tela →</span>
-          </a>
-        </div>
-      </section>
-
-      <section class="section" aria-labelledby="sobre-titulo">
-        <div class="section__head">
-          <h2 id="sobre-titulo">Sobre esta etapa</h2>
-          <p class="section__note">o que existe e o que ainda não existe</p>
-        </div>
-
-        <div class="split">
-          <div>
-            <h3 style="padding-top: var(--sp-4)">Implementado</h3>
-            <ul class="itemlist">
-              <li class="itemlist__row"><span><span class="itemlist__title">Sete telas estáticas navegáveis</span><span class="itemlist__meta">HTML semântico e CSS próprio, sem framework</span></span><span class="tag tag--gain">Pronto</span></li>
-              <li class="itemlist__row"><span><span class="itemlist__title">Filtros por categoria sem JavaScript</span><span class="itemlist__meta">Seletor irmão sobre campos de rádio</span></span><span class="tag tag--gain">Pronto</span></li>
-              <li class="itemlist__row"><span><span class="itemlist__title">Gráfico de evolução em SVG</span><span class="itemlist__meta">Escrito à mão, sem biblioteca de gráficos</span></span><span class="tag tag--gain">Pronto</span></li>
-              <li class="itemlist__row"><span><span class="itemlist__title">Identidade visual e logo</span><span class="itemlist__meta">Marca em SVG, tokens de design e tema escuro</span></span><span class="tag tag--gain">Pronto</span></li>
-              <li class="itemlist__row"><span><span class="itemlist__title">Conjunto de dados fictícios coerente</span><span class="itemlist__meta">Os valores fecham entre todas as telas</span></span><span class="tag tag--gain">Pronto</span></li>
-            </ul>
-          </div>
-          <div>
-            <h3 style="padding-top: var(--sp-4)">Próximas etapas</h3>
-            <ul class="itemlist">
-              <li class="itemlist__row"><span><span class="itemlist__title">Consumo de API simulada</span><span class="itemlist__meta">json-server, Fetch e manipulação de DOM</span></span><span class="tag">Projeto 1.1</span></li>
-              <li class="itemlist__row"><span><span class="itemlist__title">Filtros e ordenação em JavaScript</span><span class="itemlist__meta">Substituem a filtragem feita hoje em CSS</span></span><span class="tag">Projeto 1.1</span></li>
-              <li class="itemlist__row"><span><span class="itemlist__title">API REST e banco de dados</span><span class="itemlist__meta">Express.js, Prisma e PostgreSQL</span></span><span class="tag">Projeto 1.2</span></li>
-              <li class="itemlist__row"><span><span class="itemlist__title">Autenticação e autorização</span><span class="itemlist__meta">JWT e controle de acesso por perfil</span></span><span class="tag">Projeto 1.2</span></li>
-              <li class="itemlist__row"><span><span class="itemlist__title">Integração real com a AWS</span><span class="itemlist__meta">Cost Explorer, Budgets e CloudWatch</span></span><span class="tag">Futuro</span></li>
-            </ul>
-          </div>
-        </div>
-
-        <p class="notice">
-          <b>Protótipo de interface.</b> Todos os números exibidos são fictícios e representam um ambiente AWS
-          plausível com <span class="num">3</span> contas e <span class="num">428</span> recursos. Nesta etapa a
-          aplicação não se conecta a nenhuma API e não executa ações sobre a infraestrutura: o objetivo é validar a
-          organização das informações, a hierarquia visual e o fluxo de navegação entre as telas.
-        </p>
-      </section>
-
-    </div>
-  </main>
-
-  <!-- #region footer (bloco repetido em todas as telas) -->
-  <footer class="footer">
-    <div class="container footer__inner">
-      <p>CloudFinOps · Projeto acadêmico · IFPB · Desenvolvimento Web 2026.2</p>
-      <p>Dados fictícios para fins de demonstração. Valores em US$.</p>
-    </div>
-  </footer>
-  <!-- #endregion footer -->
-</body>
+<!-- #endregion footer -->
+<script src="js/ui/theme-controls.js" type="module"></script>
+<script src="js/pages/dashboard-modern.js" type="module"></script><script src="js/ui/app-shell.js" type="module"></script></body>
 </html>
