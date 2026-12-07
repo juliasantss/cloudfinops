@@ -1,38 +1,60 @@
-/** Servidor principal — estrutura semelhante à aula de Express do professor. */
-import express, { type ErrorRequestHandler } from 'express';
-import morgan from 'morgan';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import router from './routes.js';
-import { HttpError } from './HttpError.js';
+/**
+ * Ponto de entrada do servidor.
+ *
+ * Responsável por: conectar ao banco, começar a escutar e desligar de
+ * forma ordenada.
+ */
+import { criarApp } from './app.js';
+import { env, isProduction } from './config/env.js';
+import { conectarBanco, desconectarBanco } from './config/prisma.js';
 
-const app = express();
-const PORT = 3000;
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+async function iniciar(): Promise<void> {
+  // Verifica o banco antes de abrir a porta. Subir o servidor sem banco
+  // faria toda requisição falhar com 500 — pior que não subir.
+  const conectado = await conectarBanco();
+  if (!conectado) process.exit(1);
 
-app.use(morgan('tiny'));
-app.use(express.json());
-app.use('/api', router);
+  const app = criarApp();
 
-// O mesmo Express entrega as páginas HTML, CSS e JavaScript já existentes.
-app.use(express.static(root, { extensions: ['html'] }));
+  const servidor = app.listen(env.PORT, () => {
+    console.log('\n  CloudFinOps API');
+    console.log(`  ambiente .... ${env.NODE_ENV}`);
+    console.log(`  API ......... http://localhost:${env.PORT}/api/v1`);
+    console.log(`  front ....... http://localhost:${env.PORT}`);
+    console.log(`  saúde ....... http://localhost:${env.PORT}/api/v1/health\n`);
+  });
 
-app.use((_req, res) => {
-  res.status(404).json({ message: 'Página ou rota não encontrada.' });
-});
+  /**
+   * Desligamento ordenado.
+   *
+   * Sem isto, Ctrl+C mata o processo no meio de uma transação e deixa
+   * conexões penduradas no PostgreSQL.
+   */
+  const desligar = (sinal: string): void => {
+    console.log(`\n${sinal} recebido. Encerrando...`);
 
-// Handler de erro como no exemplo do professor.
-const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, _next) => {
-  if (err instanceof HttpError) {
-    res.status(err.code).json({ message: err.message });
-    return;
-  }
-  console.error(err);
-  res.status(500).json({ message: 'Erro interno do servidor.' });
-};
-app.use(errorHandler);
+    servidor.close(async () => {
+      await desconectarBanco();
+      console.log('Servidor encerrado.\n');
+      process.exit(0);
+    });
 
-app.listen(PORT, () => {
-  console.log(`CloudFinOps: http://localhost:${PORT}`);
-  console.log(`API: http://localhost:${PORT}/api`);
-});
+    // Se as conexões não fecharem em 10 s, força a saída.
+    setTimeout(() => {
+      console.error('Encerramento forçado após tempo limite.');
+      process.exit(1);
+    }, 10_000).unref();
+  };
+
+  process.on('SIGTERM', () => desligar('SIGTERM'));
+  process.on('SIGINT', () => desligar('SIGINT'));
+
+  // Erro não capturado deixa o processo em estado desconhecido.
+  // Registrar e sair é mais seguro que seguir adiante.
+  process.on('unhandledRejection', (motivo) => {
+    console.error('\nPromise rejeitada sem tratamento:', motivo);
+    if (isProduction) desligar('unhandledRejection');
+  });
+}
+
+iniciar();

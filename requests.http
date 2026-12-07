@@ -1,54 +1,403 @@
-@api = http://localhost:3000/api
+### CloudFinOps — requisições da API
+#
+# Para usar: instale a extensão "REST Client" (humao.rest-client) no
+# VS Code e clique em "Send Request" acima de cada bloco.
+# As variáveis @accessToken e @refreshToken se preenchem sozinhas
+# depois que você roda o login.
 
-### Saúde da API
-GET {{api}}/health
+@host = http://localhost:3000/api/v1
+@email = admin@cloudfinops.local
+@senha = troque-esta-senha
 
-### Resumo
-GET {{api}}/meta
+###############################################################################
+# 1. SAÚDE
+###############################################################################
 
-### Lista de orçamentos
-GET {{api}}/budgets
+### Servidor no ar (não exige token)
+GET {{host}}/health
 
-### Buscar um orçamento existente
-GET {{api}}/budgets/bdg_aws_prod
+###############################################################################
+# 2. AUTENTICAÇÃO
+###############################################################################
 
-### Filtrar custos por provedor
-GET {{api}}/charges?provider=AWS&_limit=3
-
-### Criar um orçamento de teste
-# @name orcamentoCriado
-POST {{api}}/budgets
+### Cadastro — senha fraca, deve devolver 422 com a lista de problemas
+POST {{host}}/auth/register
 Content-Type: application/json
 
 {
-  "name": "Orçamento de teste",
-  "provider": "AWS",
-  "monthlyLimit": 500
+  "name": "T",
+  "email": "nao-e-email",
+  "password": "123"
 }
 
-### Buscar orçamento criado
-GET {{api}}/budgets/{{orcamentoCriado.response.body.$.id}}
-
-### Substituir o orçamento de teste
-PUT {{api}}/budgets/{{orcamentoCriado.response.body.$.id}}
+### Cadastro válido — devolve 201 e já entrega os tokens
+POST {{host}}/auth/register
 Content-Type: application/json
 
 {
-  "name": "Orçamento atualizado",
-  "provider": "AWS",
-  "monthlyLimit": 700
+  "name": "Fernanda Cipriano",
+  "email": "fernanda@cloudfinops.local",
+  "password": "senhaSegura123",
+  "profile": "ENGINEERING",
+  "team": "plataforma",
+  "jobTitle": "Engenheira de dados"
 }
 
-### Alterar somente um campo
-PATCH {{api}}/budgets/{{orcamentoCriado.response.body.$.id}}
+### Login — guarda os tokens nas variáveis
+# @name login
+POST {{host}}/auth/login
 Content-Type: application/json
 
 {
-  "monthlyLimit": 800
+  "email": "{{email}}",
+  "password": "{{senha}}"
 }
 
-### Apagar orçamento de teste
-DELETE {{api}}/budgets/{{orcamentoCriado.response.body.$.id}}
+@accessToken = {{login.response.body.accessToken}}
+@refreshToken = {{login.response.body.refreshToken}}
 
-### Rota inexistente (erro 404)
-GET {{api}}/rota-inexistente
+### Login com senha errada — 401 INVALID_CREDENTIALS
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "senha-errada-mesmo"
+}
+
+### Login com e-mail inexistente — mesma mensagem e mesmo tempo de resposta
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ninguem@lugar-nenhum.com",
+  "password": "senha-errada-mesmo"
+}
+
+### Quem sou eu
+GET {{host}}/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Trocar o perfil de visualização
+PATCH {{host}}/auth/me
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "profile": "EXECUTIVE"
+}
+
+### Renovar o token — devolve um par novo e invalida o refresh antigo
+# @name renovacao
+POST {{host}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Reusar o refresh antigo depois da rotação — 401
+POST {{host}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+###############################################################################
+# 3. ROTAS PROTEGIDAS — o que acontece sem token ou com token errado
+###############################################################################
+
+### Sem o cabeçalho Authorization — 401 UNAUTHORIZED
+GET {{host}}/budgets
+
+### Token inventado — 401
+GET {{host}}/budgets
+Authorization: Bearer isso.nao.e.um.token
+
+### Token no formato errado (sem "Bearer") — 401
+GET {{host}}/budgets
+Authorization: {{accessToken}}
+
+###############################################################################
+# 4. CUSTOS
+###############################################################################
+
+### Resumo do mês — somas feitas pelo banco, não em JavaScript
+GET {{host}}/charges/summary?month=2026-11
+Authorization: Bearer {{accessToken}}
+
+### Lista paginada com filtro
+GET {{host}}/charges?month=2026-11&provider=AWS&page=1&pageSize=10
+Authorization: Bearer {{accessToken}}
+
+### Ordenação por campo não permitido — 422, não 500
+GET {{host}}/charges?sort=passwordHash
+Authorization: Bearer {{accessToken}}
+
+### Mês em formato inválido — 422
+GET {{host}}/charges?month=novembro
+Authorization: Bearer {{accessToken}}
+
+### Série mensal
+GET {{host}}/charges/trend?months=6
+Authorization: Bearer {{accessToken}}
+
+###############################################################################
+# 5. ORÇAMENTOS — CRUD completo
+###############################################################################
+
+### Criar — consumido e projeção NÃO são enviados, são calculados
+# @name novoOrcamento
+POST {{host}}/budgets
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Rede multicloud",
+  "scopeType": "SERVICE_CATEGORY",
+  "scopeValue": "Networking",
+  "period": "2026-12",
+  "amount": 1000,
+  "alertThresholdPct": 80
+}
+
+@orcamentoId = {{novoOrcamento.response.body.id}}
+
+### Listar
+GET {{host}}/budgets?page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### Buscar um
+GET {{host}}/budgets/{{orcamentoId}}
+Authorization: Bearer {{accessToken}}
+
+### Substituir por inteiro
+PUT {{host}}/budgets/{{orcamentoId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Rede multicloud revisada",
+  "scopeType": "SERVICE_CATEGORY",
+  "scopeValue": "Networking",
+  "period": "2026-12",
+  "amount": 2500,
+  "alertThresholdPct": 90
+}
+
+### Alterar só um campo
+PATCH {{host}}/budgets/{{orcamentoId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "amount": 1500
+}
+
+### PATCH sem nenhum campo — 422
+PATCH {{host}}/budgets/{{orcamentoId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{}
+
+### Valor negativo — 422
+POST {{host}}/budgets
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Teste",
+  "scopeType": "PROVIDER",
+  "scopeValue": "AWS",
+  "period": "2026-12",
+  "amount": -500
+}
+
+### Excluir — 204 sem corpo
+DELETE {{host}}/budgets/{{orcamentoId}}
+Authorization: Bearer {{accessToken}}
+
+### Buscar o que foi excluído — 404
+GET {{host}}/budgets/{{orcamentoId}}
+Authorization: Bearer {{accessToken}}
+
+### Id que não é UUID — 422, não 500
+GET {{host}}/budgets/abc
+Authorization: Bearer {{accessToken}}
+
+###############################################################################
+# 6. ANOMALIAS E RECOMENDAÇÕES — máquina de estados
+###############################################################################
+
+### Listar anomalias abertas, mais graves primeiro
+GET {{host}}/anomalies?status=OPEN&sort=severity
+Authorization: Bearer {{accessToken}}
+
+### Resumo de economia
+GET {{host}}/recommendations/savings-summary
+Authorization: Bearer {{accessToken}}
+
+### Mudar o status — troque o id por um da listagem acima
+PATCH {{host}}/anomalies/COLE-O-ID-AQUI/status
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "status": "INVESTIGATING"
+}
+
+### Tentar reabrir uma anomalia já resolvida — 422
+PATCH {{host}}/anomalies/COLE-O-ID-AQUI/status
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "status": "OPEN"
+}
+
+### Atribuir a alguém
+PATCH {{host}}/recommendations/COLE-O-ID-AQUI/assign
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "assignedToId": null
+}
+
+###############################################################################
+# 7. GOVERNANÇA
+###############################################################################
+
+### Conformidade por chave de tag
+GET {{host}}/governance/compliance
+Authorization: Bearer {{accessToken}}
+
+### Quanto custa o que não tem dono
+GET {{host}}/governance/unallocated
+Authorization: Bearer {{accessToken}}
+
+### Rateio por valor de tag
+GET {{host}}/governance/allocation?key=OwnerTeam
+Authorization: Bearer {{accessToken}}
+
+### Recursos fora de conformidade
+GET {{host}}/resources?compliant=false
+Authorization: Bearer {{accessToken}}
+
+### Recursos sem uma tag específica
+GET {{host}}/resources?missingTag=OwnerTeam
+Authorization: Bearer {{accessToken}}
+
+### Busca textual
+GET {{host}}/resources?search=nat
+Authorization: Bearer {{accessToken}}
+
+### Política de tags — leitura (qualquer autenticado)
+GET {{host}}/tag-policies
+Authorization: Bearer {{accessToken}}
+
+### Criar política — exige ADMIN
+POST {{host}}/tag-policies
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "key": "CostCenter",
+  "purpose": "Centro de custo contabil usado no rateio mensal.",
+  "required": true,
+  "allowedValues": ["TI", "MKT", "OPS"]
+}
+
+### Criar a mesma chave de novo — 409 CONFLICT
+POST {{host}}/tag-policies
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "key": "CostCenter",
+  "purpose": "Centro de custo contabil usado no rateio mensal.",
+  "required": true,
+  "allowedValues": ["TI"]
+}
+
+###############################################################################
+# 8. CENÁRIOS E CATÁLOGO DE PREÇOS
+###############################################################################
+
+### Famílias comparáveis entre nuvens
+GET {{host}}/price-catalog/families
+Authorization: Bearer {{accessToken}}
+
+### Preços de uma família nas três nuvens
+GET {{host}}/price-catalog?family=compute.4vcpu16gb
+Authorization: Bearer {{accessToken}}
+
+### Salvar um cenário
+# @name novoCenario
+POST {{host}}/scenarios
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Computação 4 vCPU",
+  "family": "compute.4vcpu16gb",
+  "description": "4 vCPU / 16 GB, 730 h/mês",
+  "quantity": 4,
+  "hours": 730,
+  "unit": "Hours",
+  "cheapestProvider": "AWS",
+  "cheapestRegion": "us-east-1",
+  "monthlyCost": 560.64,
+  "spread": 274.48
+}
+
+@cenarioId = {{novoCenario.response.body.id}}
+
+### Listar — cada usuário só enxerga os próprios
+GET {{host}}/scenarios
+Authorization: Bearer {{accessToken}}
+
+### Excluir
+DELETE {{host}}/scenarios/{{cenarioId}}
+Authorization: Bearer {{accessToken}}
+
+###############################################################################
+# 9. MÉTRICAS
+###############################################################################
+
+### Painel inteiro numa requisição
+GET {{host}}/metrics/overview?month=2026-11
+Authorization: Bearer {{accessToken}}
+
+### FinOps Score com os cinco pilares abertos
+GET {{host}}/metrics/finops-score?month=2026-11
+Authorization: Bearer {{accessToken}}
+
+###############################################################################
+# 10. ERROS GERAIS
+###############################################################################
+
+### Rota que não existe — 404 com a rota no texto
+GET {{host}}/rota-inexistente
+Authorization: Bearer {{accessToken}}
+
+### JSON malformado — 400 tratado, sem stack trace
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{"email":
+
+### Encerrar a sessão atual
+POST {{host}}/auth/logout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Encerrar todas as sessões do usuário
+POST {{host}}/auth/logout-all
+Authorization: Bearer {{accessToken}}
