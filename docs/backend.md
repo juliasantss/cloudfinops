@@ -55,7 +55,8 @@ cloudfinops/
 ├── src/
 │   ├── config/
 │   │   ├── env.ts             lê e valida as variáveis de ambiente
-│   │   └── prisma.ts          cliente único do Prisma
+│   │   ├── prisma.ts          cliente único do Prisma
+│   │   └── zod.ts             mensagens de validação em português
 │   ├── errors/
 │   │   └── AppError.ts        erro de negócio com status e código
 │   ├── middlewares/
@@ -75,7 +76,8 @@ cloudfinops/
 │   └── index.ts               sobe o servidor
 ├── .env.example
 ├── docker-compose.yml
-└── requests.http
+├── requests.http          todas as rotas prontas para o REST Client
+└── testes.ps1             bateria de 59 verificações
 ```
 
 ---
@@ -87,6 +89,7 @@ cloudfinops/
 | Arquivo | Responsabilidade |
 |---|---|
 | `src/config/env.ts` | Lê o `.env` e valida com Zod. Se `JWT_SECRET` tiver menos de 32 caracteres, ou se for igual ao `REFRESH_SECRET`, o processo **encerra na partida** com a lista do que está errado. Vale mais falhar ao subir do que descobrir em produção que a assinatura dos tokens era fraca. |
+| `src/config/zod.ts` | Registra as mensagens de validação do Zod em português. Sem isso, o usuário final receberia "Number must be greater than 0" no meio de uma API em português. Traduzir aqui evita escrever mensagem manual em cada campo de cada esquema. |
 | `src/config/prisma.ts` | Cria **um** `PrismaClient` para o processo inteiro e o prende ao `globalThis`. Sem isso, cada recarga do `tsx watch` abriria um pool novo de conexões e o Postgres recusaria conexões depois de algumas dezenas de salvamentos. |
 
 ### Erros
