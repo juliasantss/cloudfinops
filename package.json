@@ -1,26 +1,49 @@
 {
   "name": "cloudfinops",
-  "version": "0.3.1",
+  "version": "1.0.0",
   "private": true,
-  "description": "CloudFinOps com backend Express + TypeScript baseado nas aulas de Desenvolvimento Web.",
+  "description": "CloudFinOps — plataforma de observabilidade financeira de nuvem. Back-end Express + TypeScript + Prisma.",
   "type": "module",
+  "engines": { "node": ">=18" },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
     "build": "tsc -p tsconfig.json",
     "serve": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "prisma studio",
+    "db:reset": "prisma migrate reset",
+    "prisma:generate": "prisma generate",
     "data": "python3 tools/build-dataset.py",
     "check": "node tools/check-metrics.mjs"
   },
+  "prisma": { "seed": "tsx prisma/seed.ts" },
   "dependencies": {
-    "express": "^5.3.0",
-    "morgan": "^1.12.1"
+    "@prisma/client": "^5.22.0",
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "express-rate-limit": "^7.4.1",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@types/express": "^5.0.0",
-    "@types/morgan": "^1.9.10",
-    "@types/node": "^22.15.0",
+    "@types/bcrypt": "^5.0.2",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/morgan": "^1.9.9",
+    "@types/node": "^22.10.0",
+    "prisma": "^5.22.0",
     "tsx": "^4.19.2",
-    "typescript": "^5.8.3"
+    "typescript": "^5.7.2"
   }
 }

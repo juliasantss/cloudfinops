@@ -1,0 +1,32 @@
+# PostgreSQL local para desenvolvimento.
+#
+# Sobe com: npm run db:up
+# Derruba com: npm run db:down
+#
+# A senha aqui é de desenvolvimento e fica versionada de propósito:
+# este banco só existe na máquina de quem desenvolve, nunca em produção.
+# O segredo real de produção vive no .env, que não vai para o Git.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cloudfinops-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cloudfinops
+      POSTGRES_PASSWORD: cloudfinops
+      POSTGRES_DB: cloudfinops
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # O Prisma falha se tentar migrar antes de o banco aceitar conexão.
+    # O healthcheck evita essa corrida.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloudfinops -d cloudfinops"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

@@ -1,0 +1,343 @@
+// CloudFinOps — schema do banco
+//
+// Proposta para a Fase 0. Revisem juntas e congelem antes de codar.
+//
+// Decisões de modelagem comentadas ao longo do arquivo: são elas que
+// a Fernanda defende na apresentação.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ===========================================================
+// Autenticação
+// ===========================================================
+
+enum Role {
+  ADMIN // gerencia usuários e políticas
+  ANALYST // cria e edita orçamentos, trata anomalias
+  VIEWER // somente leitura
+}
+
+enum ViewProfile {
+  EXECUTIVE
+  FINOPS
+  ENGINEERING
+}
+
+model User {
+  id           String      @id @default(uuid())
+  name         String
+  email        String      @unique
+  passwordHash String // bcrypt. NUNCA a senha em texto
+  role         Role        @default(VIEWER)
+  profile      ViewProfile @default(FINOPS)
+  jobTitle     String?
+  team         String?
+  active       Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  // Relações: o que este usuário criou ou assumiu
+  refreshTokens   RefreshToken[]
+  budgets         Budget[]
+  scenarios       Scenario[]
+  anomalies       Anomaly[]        @relation("AnomalyAssignee")
+  recommendations Recommendation[] @relation("RecommendationAssignee")
+
+  @@index([email])
+  @@map("users")
+}
+
+// Refresh token guardado no banco para permitir revogação.
+// Um JWT puro não pode ser invalidado antes de expirar — por isso
+// o refresh fica aqui, e o logout o marca como revogado.
+model RefreshToken {
+  id        String    @id @default(uuid())
+  token     String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([token])
+  @@map("refresh_tokens")
+}
+
+// ===========================================================
+// Infraestrutura observada
+// ===========================================================
+
+enum Provider {
+  AWS
+  AZURE
+  GCP
+}
+
+enum Environment {
+  PROD
+  STAGING
+  DEV
+}
+
+// Conta, assinatura ou projeto, conforme o provedor.
+// Unidade de alocação de custo e escopo de orçamento.
+model CloudAccount {
+  id          String       @id @default(uuid())
+  provider    Provider
+  accountId   String // 111122223333, sub-a1b2c3d4, prj-core-prod
+  name        String
+  environment Environment
+  active      Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+
+  charges   Charge[]
+  resources Resource[]
+
+  // Um mesmo identificador pode existir em provedores diferentes
+  @@unique([provider, accountId])
+  @@index([provider])
+  @@map("cloud_accounts")
+}
+
+// Linha de custo agregada por mês, serviço e conta.
+// Campos no vocabulário FOCUS 1.4 — a mesma decisão do Projeto 1.1.
+model Charge {
+  id                 String   @id @default(uuid())
+  month              String // 2026-09
+  provider           Provider
+  serviceName        String // Amazon EC2 — específico do provedor
+  serviceCategory    String // Compute — normalizado, comparável
+  serviceSubcategory String?
+  regionId           String
+  regionName         String?
+  billedCost         Decimal  @db.Decimal(14, 4)
+  effectiveCost      Decimal  @db.Decimal(14, 4)
+  taggedCost         Decimal  @db.Decimal(14, 4) @default(0)
+  untaggedCost       Decimal  @db.Decimal(14, 4) @default(0)
+  noOwnerCost        Decimal  @db.Decimal(14, 4) @default(0)
+
+  cloudAccountId String
+  cloudAccount   CloudAccount @relation(fields: [cloudAccountId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  // Consulta mais frequente da aplicação: custo do mês por provedor
+  @@index([month, provider])
+  @@index([cloudAccountId])
+  @@index([serviceCategory])
+  @@map("charges")
+}
+
+// Recurso individual do inventário.
+model Resource {
+  id              String   @id @default(uuid())
+  resourceId      String // i-0a3f7c1e
+  resourceName    String?
+  resourceType    String // Instance, Volume, NAT Gateway
+  provider        Provider
+  serviceName     String
+  serviceCategory String
+  regionId        String
+  monthlyCost     Decimal  @db.Decimal(14, 4)
+  createdAt       DateTime @default(now())
+
+  cloudAccountId String
+  cloudAccount   CloudAccount @relation(fields: [cloudAccountId], references: [id], onDelete: Cascade)
+
+  tags ResourceTag[]
+
+  @@unique([provider, resourceId])
+  @@index([cloudAccountId])
+  @@index([provider])
+  @@map("resources")
+}
+
+// Tag como tabela própria, e não como coluna JSON.
+//
+// Justificativa para a apresentação: a governança precisa responder
+// "quanto custa o que não tem OwnerTeam?". Com JSON isso vira varredura
+// em todas as linhas; com tabela relacionada, é um JOIN com índice.
+// É o relacionamento que sustenta a tela de governança.
+model ResourceTag {
+  id         String   @id @default(uuid())
+  key        String // OwnerTeam, Environment, ManagedBy
+  value      String
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+
+  // Uma chave não se repete no mesmo recurso
+  @@unique([resourceId, key])
+  @@index([key])
+  @@index([key, value])
+  @@map("resource_tags")
+}
+
+// Taxonomia das tags obrigatórias. Editável por ADMIN.
+model TagPolicy {
+  id            String   @id @default(uuid())
+  key           String   @unique
+  purpose       String
+  required      Boolean  @default(true)
+  allowedValues String[] // array nativo do PostgreSQL
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("tag_policies")
+}
+
+// ===========================================================
+// Gestão financeira
+// ===========================================================
+
+enum ScopeType {
+  PROVIDER
+  ENVIRONMENT
+  SUB_ACCOUNT
+  SERVICE_CATEGORY
+}
+
+model Budget {
+  id                String    @id @default(uuid())
+  name              String
+  scopeType         ScopeType
+  scopeValue        String
+  period            String // 2026-10
+  amount            Decimal   @db.Decimal(14, 2)
+  alertThresholdPct Int       @default(80)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // Quem criou. Restrict impede apagar usuário que deixou orçamento órfão.
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  // consumed e forecast NÃO são colunas: são calculados a partir
+  // de Charge no momento da consulta. Guardar valor derivado no banco
+  // cria duas fontes de verdade que divergem.
+
+  @@unique([name, period])
+  @@index([createdById])
+  @@index([period])
+  @@map("budgets")
+}
+
+enum Severity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum WorkflowStatus {
+  OPEN
+  INVESTIGATING
+  RESOLVED
+  DISMISSED
+  BLOCKED
+}
+
+model Anomaly {
+  id            String         @id @default(uuid())
+  provider      Provider
+  serviceName   String
+  detectedAt    DateTime
+  baselineCost  Decimal        @db.Decimal(14, 4)
+  observedCost  Decimal        @db.Decimal(14, 4)
+  deviationPct  Decimal        @db.Decimal(8, 2)
+  monthlyImpact Decimal        @db.Decimal(14, 2)
+  severity      Severity
+  status        WorkflowStatus @default(OPEN)
+  probableCause String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  // SetNull: se o responsável sair, a anomalia continua existindo
+  assignedToId String?
+  assignedTo   User?   @relation("AnomalyAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([severity])
+  @@index([provider, serviceName])
+  @@map("anomalies")
+}
+
+enum Effort {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model Recommendation {
+  id                      String         @id @default(uuid())
+  title                   String
+  provider                Provider
+  serviceCategory         String
+  problem                 String
+  action                  String
+  estimatedMonthlySavings Decimal        @db.Decimal(14, 2)
+  priority                Severity
+  effort                  Effort
+  risk                    Effort
+  status                  WorkflowStatus @default(OPEN)
+  createdAt               DateTime       @default(now())
+  updatedAt               DateTime       @updatedAt
+
+  assignedToId String?
+  assignedTo   User?   @relation("RecommendationAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([priority])
+  @@map("recommendations")
+}
+
+// ===========================================================
+// Simulador
+// ===========================================================
+
+model PriceCatalogItem {
+  id          String   @id @default(uuid())
+  family      String // compute.4vcpu16gb
+  description String
+  provider    Provider
+  skuName     String
+  regionId    String
+  unit        String // Hours, GB-Month
+  unitPrice   Decimal  @db.Decimal(14, 6)
+  currency    String   @default("USD")
+  source      String   @default("synthetic-snapshot")
+  capturedAt  DateTime
+
+  @@unique([family, provider, regionId])
+  @@index([family])
+  @@map("price_catalog")
+}
+
+model Scenario {
+  id               String   @id @default(uuid())
+  name             String
+  family           String
+  description      String
+  quantity         Int
+  hours            Int
+  unit             String
+  cheapestProvider Provider
+  cheapestRegion   String
+  monthlyCost      Decimal  @db.Decimal(14, 2)
+  spread           Decimal  @db.Decimal(14, 2)
+  savedAt          DateTime @default(now())
+
+  // Cascade: cenário é pessoal, some junto com o usuário
+  savedById String
+  savedBy   User   @relation(fields: [savedById], references: [id], onDelete: Cascade)
+
+  @@index([savedById])
+  @@map("scenarios")
+}
