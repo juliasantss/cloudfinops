@@ -1,0 +1,11 @@
+PASSOU | API /health
+PASSOU | Login autenticado
+PASSOU | Cobranças (resumo): 225 registros
+PASSOU | Orçamentos: 4 registros
+PASSOU | Anomalias: 6 registros
+PASSOU | Recomendações: 9 registros
+PASSOU | Recursos: 180 registros
+PASSOU | Governança (total de recursos): 180 registros
+PASSOU | Políticas de tags: 3 registros
+
+Resultado: 7/7 consultas aprovadas.
