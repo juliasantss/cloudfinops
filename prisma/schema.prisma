@@ -130,7 +130,7 @@ model Charge {
   createdAt DateTime @default(now())
 
   // Consulta mais frequente da aplicação: custo do mês por provedor
-  @@index([month, provider])
+  @@index([month, provider, serviceCategory], map: "charges_month_provider_category_idx")
   @@index([cloudAccountId])
   @@index([serviceCategory])
   @@map("charges")
@@ -263,7 +263,7 @@ model Anomaly {
   assignedToId String?
   assignedTo   User?   @relation("AnomalyAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
 
-  @@index([status])
+  @@index([status, severity], map: "anomalies_status_severity_idx")
   @@index([severity])
   @@index([provider, serviceName])
   @@map("anomalies")
