@@ -55,7 +55,8 @@ cloudfinops/
 ├── src/
 │   ├── config/
 │   │   ├── env.ts             lê e valida as variáveis de ambiente
-│   │   └── prisma.ts          cliente único do Prisma
+│   │   ├── prisma.ts          cliente único do Prisma
+│   │   └── zod.ts             mensagens de validação em português
 │   ├── errors/
 │   │   └── AppError.ts        erro de negócio com status e código
 │   ├── middlewares/
@@ -75,7 +76,8 @@ cloudfinops/
 │   └── index.ts               sobe o servidor
 ├── .env.example
 ├── docker-compose.yml
-└── requests.http
+├── requests.http          todas as rotas prontas para o REST Client
+└── testes.ps1             bateria de 59 verificações
 ```
 
 ---
@@ -87,6 +89,7 @@ cloudfinops/
 | Arquivo | Responsabilidade |
 |---|---|
 | `src/config/env.ts` | Lê o `.env` e valida com Zod. Se `JWT_SECRET` tiver menos de 32 caracteres, ou se for igual ao `REFRESH_SECRET`, o processo **encerra na partida** com a lista do que está errado. Vale mais falhar ao subir do que descobrir em produção que a assinatura dos tokens era fraca. |
+| `src/config/zod.ts` | Registra as mensagens de validação do Zod em português. Sem isso, o usuário final receberia "Number must be greater than 0" no meio de uma API em português. Traduzir aqui evita escrever mensagem manual em cada campo de cada esquema. |
 | `src/config/prisma.ts` | Cria **um** `PrismaClient` para o processo inteiro e o prende ao `globalThis`. Sem isso, cada recarga do `tsx watch` abriria um pool novo de conexões e o Postgres recusaria conexões depois de algumas dezenas de salvamentos. |
 
 ### Erros
@@ -332,3 +335,157 @@ Erro:
 
 `TOKEN_EXPIRED` é separado de `UNAUTHORIZED` de propósito: o front precisa
 distinguir "renove o token em silêncio" de "mande o usuário para o login".
+
+
+
+---
+
+## Integração do frontend com o backend
+
+**Responsável: Júlia Evelim**
+
+### Comunicação com a API
+
+O frontend foi adaptado para consumir a API REST
+do backend Express, substituindo o json-server.
+
+URL base:
+
+    http://localhost:3000/api/v1
+
+O módulo `js/api/client.js` centraliza:
+
+- Requisições HTTP.
+- Envio do token de autenticação.
+- Renovação automática de tokens.
+- Tratamento de erros.
+- Controle de sessão.
+- Adaptação dos parâmetros de consulta.
+
+### Autenticação
+
+O sistema utiliza autenticação real por JWT.
+
+Foram integradas as seguintes funcionalidades:
+
+- Cadastro de novos usuários.
+- Login com e-mail e senha.
+- Armazenamento da sessão no sessionStorage.
+- Renovação automática do access token.
+- Logout.
+- Proteção das páginas privadas.
+- Identificação do usuário autenticado.
+- Controle de acesso conforme a função do usuário.
+
+### Permissões
+
+O frontend considera as funções:
+
+- VIEWER: consulta de informações.
+- ANALYST: consulta e operações de escrita autorizadas.
+- ADMIN: acesso administrativo.
+
+Usuários VIEWER não podem gerenciar orçamentos
+nem alterar o status de anomalias e recomendações.
+
+A validação definitiva das permissões permanece
+sob responsabilidade do backend.
+
+### Páginas integradas
+
+| Página | Recurso principal |
+|---|---|
+| Dashboard | Indicadores consolidados |
+| Custos | Cobranças e evolução mensal |
+| Orçamentos | Consulta e gerenciamento |
+| Anomalias | Consulta e alteração de status |
+| Recomendações | Oportunidades de economia |
+| Governança | Recursos e políticas de tags |
+| Simulador | Catálogo de preços e cenários |
+| Login | Autenticação |
+| Cadastro | Registro de usuários |
+
+### Tratamento dos estados da interface
+
+A integração contempla os seguintes estados:
+
+- Carregamento.
+- Dados disponíveis.
+- Ausência de registros.
+- Erro de comunicação.
+
+Quando a API retorna uma lista vazia, a interface
+apresenta mensagens informativas, sem utilizar
+dados fictícios como substituição.
+
+### Testes realizados
+
+- [x] Cadastro de usuário.
+- [x] Login com usuário ADMIN.
+- [x] Login com usuário VIEWER.
+- [x] Tratamento de credenciais inválidas.
+- [x] Consulta do usuário autenticado.
+- [x] Armazenamento dos tokens.
+- [x] Renovação automática do access token.
+- [x] Logout.
+- [x] Redirecionamento de páginas privadas.
+- [x] Consulta dos módulos de API.
+- [x] Restrição do formulário de orçamento para VIEWER.
+- [x] Liberação do formulário de orçamento para ADMIN.
+- [x] Carregamento das sete páginas principais.
+- [x] Exibição de estados sem registros.
+- [x] Verificação de sintaxe JavaScript.
+- [x] Verificação TypeScript com npm run typecheck.
+- [x] Criação de orçamento como ADMIN.
+- [x] Consulta de orçamento cadastrado.
+- [x] Edição de orçamento como ADMIN.
+- [x] Exclusão de orçamento como ADMIN.
+- [x] Atualização dos indicadores após as operações.
+
+### Resultado do teste de CRUD
+
+Foi criado um orçamento de teste para o provedor AWS,
+com limite mensal de US$ 5.500,00.
+
+O orçamento foi editado para US$ 6.000,00,
+com atualização dos indicadores da interface.
+
+Após a exclusão, a lista voltou ao estado vazio
+e os indicadores retornaram a zero.
+
+### Testes pendentes
+
+- [ ] Validação das demais operações de escrita.
+- [ ] Validação dos gráficos com dados populados.
+- [ ] Validação do simulador com catálogo preenchido.
+- [ ] Confirmação do comportamento após falha na renovação.
+- [ ] Validação completa das permissões no backend.
+
+### Limitações da integração
+
+As rotas de metadados e séries diárias utilizadas
+anteriormente pelo json-server não possuem
+equivalentes diretos identificados na API atual.
+
+O frontend utiliza os indicadores consolidados
+de `/metrics/overview` e a evolução mensal
+de `/charges/monthly`.
+
+O recálculo diário de anomalias permanece
+indisponível até que exista suporte no backend.
+
+Durante os testes, as consultas retornaram listas
+vazias para os principais recursos financeiros.
+Por esse motivo, a validação com dados preenchidos
+permanece pendente.
+
+### Contrato da API
+
+A documentação detalhada dos endpoints, parâmetros,
+permissões, respostas e códigos de erro está disponível
+em:
+
+[Contrato da API — CloudFinOps](./api-contract.md)
+
+Os exemplos de requisições HTTP estão disponíveis
+no arquivo [requests.http](../requests.http).

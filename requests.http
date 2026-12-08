@@ -401,3 +401,275 @@ Content-Type: application/json
 ### Encerrar todas as sessões do usuário
 POST {{host}}/auth/logout-all
 Authorization: Bearer {{accessToken}}
+
+
+# ==========================================
+# INTEGRAÇÃO FRONTEND — JÚLIA EVELIM
+# ==========================================
+
+@frontBaseUrl = http://localhost:3000/api/v1
+@frontAccessToken = COLE_O_ACCESS_TOKEN
+@frontRefreshToken = COLE_O_REFRESH_TOKEN
+@frontBudgetId = COLE_O_ID_DO_ORCAMENTO
+@frontAnomalyId = COLE_O_ID_DA_ANOMALIA
+@frontRecommendationId = COLE_O_ID_DA_RECOMENDACAO
+@frontScenarioId = COLE_O_ID_DO_CENARIO
+
+### 1. Verificar disponibilidade da API
+
+GET {{frontBaseUrl}}/health
+
+### 2. Cadastro de usuário VIEWER
+
+POST {{frontBaseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Usuario Teste",
+  "email": "integracao@exemplo.com",
+  "password": "SenhaTeste123"
+}
+
+### 3. Login
+
+POST {{frontBaseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "integracao@exemplo.com",
+  "password": "SenhaTeste123"
+}
+
+### 4. Teste de credenciais inválidas
+# Esperado: HTTP 401
+
+POST {{frontBaseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "integracao@exemplo.com",
+  "password": "SenhaIncorreta123"
+}
+
+### 5. Consultar usuário autenticado
+
+GET {{frontBaseUrl}}/auth/me
+Authorization: Bearer {{frontAccessToken}}
+
+### 6. Renovar tokens
+
+POST {{frontBaseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{frontRefreshToken}}"
+}
+
+### 7. Indicadores do dashboard
+
+GET {{frontBaseUrl}}/metrics/overview?month=2026-11
+Authorization: Bearer {{frontAccessToken}}
+
+### 8. Listar cobranças
+
+GET {{frontBaseUrl}}/charges?page=1&pageSize=20
+Authorization: Bearer {{frontAccessToken}}
+
+### 9. Filtrar cobranças por provedor
+
+GET {{frontBaseUrl}}/charges?provider=AWS&month=2026-11
+Authorization: Bearer {{frontAccessToken}}
+
+### 10. Evolução mensal de custos
+
+GET {{frontBaseUrl}}/charges/monthly
+Authorization: Bearer {{frontAccessToken}}
+
+### 11. Custos por conta
+
+GET {{frontBaseUrl}}/charges/by-account
+Authorization: Bearer {{frontAccessToken}}
+
+### 12. Listar orçamentos
+
+GET {{frontBaseUrl}}/budgets?page=1&pageSize=20
+Authorization: Bearer {{frontAccessToken}}
+
+### 13. Criar orçamento
+# ADMIN ou ANALYST: esperado HTTP 201
+# VIEWER: esperado HTTP 403
+
+POST {{frontBaseUrl}}/budgets
+Authorization: Bearer {{frontAccessToken}}
+Content-Type: application/json
+
+{
+  "name": "Orcamento de teste AWS",
+  "scopeType": "PROVIDER",
+  "scopeValue": "AWS",
+  "period": "2026-12",
+  "amount": 1000,
+  "alertThresholdPct": 80
+}
+
+### 14. Consultar orçamento específico
+
+GET {{frontBaseUrl}}/budgets/{{frontBudgetId}}
+Authorization: Bearer {{frontAccessToken}}
+
+### 15. Editar orçamento
+# Requer permissão de escrita
+
+PUT {{frontBaseUrl}}/budgets/{{frontBudgetId}}
+Authorization: Bearer {{frontAccessToken}}
+Content-Type: application/json
+
+{
+  "name": "Orcamento de teste atualizado",
+  "scopeType": "PROVIDER",
+  "scopeValue": "AWS",
+  "period": "2026-12",
+  "amount": 1500,
+  "alertThresholdPct": 85
+}
+
+### 16. Atualizar limite de alerta
+
+PATCH {{frontBaseUrl}}/budgets/{{frontBudgetId}}
+Authorization: Bearer {{frontAccessToken}}
+Content-Type: application/json
+
+{
+  "alertThresholdPct": 90
+}
+
+### 17. Excluir orçamento de teste
+# Esperado: HTTP 204 quando autorizado
+
+DELETE {{frontBaseUrl}}/budgets/{{frontBudgetId}}
+Authorization: Bearer {{frontAccessToken}}
+
+### 18. Listar anomalias
+
+GET {{frontBaseUrl}}/anomalies?page=1&pageSize=20
+Authorization: Bearer {{frontAccessToken}}
+
+### 19. Filtrar anomalias abertas
+
+GET {{frontBaseUrl}}/anomalies?status=OPEN
+Authorization: Bearer {{frontAccessToken}}
+
+### 20. Alterar status de anomalia
+# Requer permissão de escrita
+
+PATCH {{frontBaseUrl}}/anomalies/{{frontAnomalyId}}/status
+Authorization: Bearer {{frontAccessToken}}
+Content-Type: application/json
+
+{
+  "status": "INVESTIGATING"
+}
+
+### 21. Listar recomendações
+
+GET {{frontBaseUrl}}/recommendations?page=1&pageSize=20
+Authorization: Bearer {{frontAccessToken}}
+
+### 22. Resumo das recomendações
+
+GET {{frontBaseUrl}}/recommendations/summary
+Authorization: Bearer {{frontAccessToken}}
+
+### 23. Alterar status de recomendação
+# Requer permissão de escrita
+
+PATCH {{frontBaseUrl}}/recommendations/{{frontRecommendationId}}/status
+Authorization: Bearer {{frontAccessToken}}
+Content-Type: application/json
+
+{
+  "status": "RESOLVED"
+}
+
+### 24. Listar recursos
+
+GET {{frontBaseUrl}}/resources?page=1&pageSize=20
+Authorization: Bearer {{frontAccessToken}}
+
+### 25. Listar recursos não conformes
+
+GET {{frontBaseUrl}}/resources?compliant=false
+Authorization: Bearer {{frontAccessToken}}
+
+### 26. Consultar conformidade
+
+GET {{frontBaseUrl}}/governance/compliance
+Authorization: Bearer {{frontAccessToken}}
+
+### 27. Consultar custos sem alocação
+
+GET {{frontBaseUrl}}/governance/unallocated
+Authorization: Bearer {{frontAccessToken}}
+
+### 28. Consultar alocação por equipe
+
+GET {{frontBaseUrl}}/governance/allocation?key=OwnerTeam
+Authorization: Bearer {{frontAccessToken}}
+
+### 29. Listar políticas de tags
+
+GET {{frontBaseUrl}}/tag-policies
+Authorization: Bearer {{frontAccessToken}}
+
+### 30. Consultar catálogo de preços
+
+GET {{frontBaseUrl}}/price-catalog
+Authorization: Bearer {{frontAccessToken}}
+
+### 31. Consultar famílias do catálogo
+
+GET {{frontBaseUrl}}/price-catalog/families
+Authorization: Bearer {{frontAccessToken}}
+
+### 32. Listar cenários salvos
+
+GET {{frontBaseUrl}}/scenarios
+Authorization: Bearer {{frontAccessToken}}
+
+### 33. Salvar cenário de teste
+
+POST {{frontBaseUrl}}/scenarios
+Authorization: Bearer {{frontAccessToken}}
+Content-Type: application/json
+
+{
+  "name": "Cenario de teste",
+  "family": "compute",
+  "description": "Simulacao de computacao",
+  "quantity": 4,
+  "hours": 730,
+  "unit": "Hours",
+  "cheapestProvider": "AWS",
+  "cheapestRegion": "us-east-1",
+  "monthlyCost": 120,
+  "spread": 40
+}
+
+### 34. Excluir cenário de teste
+
+DELETE {{frontBaseUrl}}/scenarios/{{frontScenarioId}}
+Authorization: Bearer {{frontAccessToken}}
+
+### 35. Testar acesso sem autenticação
+# Esperado: HTTP 401
+
+GET {{frontBaseUrl}}/budgets
+
+### 36. Encerrar sessão
+
+POST {{frontBaseUrl}}/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{frontRefreshToken}}"
+}
