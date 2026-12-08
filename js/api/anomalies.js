@@ -1,33 +1,66 @@
-/**
- * Anomalias.
- *
- * A detecção é recalculada no front-end a partir da série diária; a API
- * guarda apenas o status do tratamento, que muda por PATCH.
- */
 
 import { get, patch } from './client.js';
 
-/** @param {object} filtros  { severity, status, provider } */
-export function listAnomalies(filtros = {}) {
-  return get('/anomalies', filtros);
+function normalizarAnomalia(item) {
+  return {
+    ...item,
+    status: item.status?.toLowerCase(),
+    severity: item.severity?.toLowerCase(),
+  };
 }
 
-export function getAnomaly(id) {
-  return get(`/anomalies/${id}`);
+export async function listAnomalies(filtros = {}) {
+  const params = { ...filtros };
+
+  if (params.status) {
+    params.status = params.status.toUpperCase();
+  }
+
+  if (params.severity) {
+    params.severity = params.severity.toUpperCase();
+  }
+
+  const anomalias = [];
+  let page = 1;
+
+  while (true) {
+    const resposta = await get('/anomalies', {
+      ...params,
+      page,
+      pageSize: 100,
+    });
+
+    anomalias.push(...resposta.data);
+
+    if (
+      anomalias.length >= resposta.meta.total ||
+      resposta.data.length === 0
+    ) {
+      break;
+    }
+
+    page++;
+  }
+
+  return anomalias.map(normalizarAnomalia);
 }
 
-/**
- * Altera o status de uma anomalia.
- * PATCH, e não PUT: só o campo de status muda, o resto do registro permanece.
- *
- * @param {string} id
- * @param {'open'|'investigating'|'resolved'|'dismissed'} status
- */
-export function updateAnomalyStatus(id, status) {
-  return patch(`/anomalies/${id}`, { status });
+export async function getAnomaly(id) {
+  return normalizarAnomalia(
+    await get(`/anomalies/${id}`)
+  );
 }
 
-/** Atribui a anomalia a uma pessoa ou equipe. */
-export function assignAnomaly(id, assignedTo) {
-  return patch(`/anomalies/${id}`, { assignedTo });
+export async function updateAnomalyStatus(id, status) {
+  const resposta = await patch(`/anomalies/${id}/status`, {
+    status: status.toUpperCase(),
+  });
+
+  return normalizarAnomalia(resposta);
+}
+
+export function assignAnomaly(id, assignedToId) {
+  return patch(`/anomalies/${id}/assign`, {
+    assignedToId,
+  });
 }

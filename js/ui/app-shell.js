@@ -1,6 +1,21 @@
 /** Navegação e busca local entre telas — sem bibliotecas extras. */
 import { mountSessionControls, getSession } from './profile.js';
+import { isAuthenticated } from '../api/auth.js';
 
+// Proteção das páginas privadas.
+const paginaAtual = window.location.pathname.split('/').pop();
+const paginasPublicas = ['login.html', 'sobre.html', 'cadastro.html'];
+
+function protegerPagina() {
+  if (!paginasPublicas.includes(paginaAtual) && !isAuthenticated()) {
+    window.location.replace('login.html');
+  }
+}
+
+protegerPagina();
+
+window.addEventListener('pageshow', protegerPagina);
+window.addEventListener('cloudfinops:session-expired', protegerPagina);
 const paginas = [
   { titulo: 'Visão geral', url: 'index.html', palavras: 'dashboard inicio indicadores resumo' },
   { titulo: 'Custos', url: 'costs.html', palavras: 'servicos despesas historico consumo' },

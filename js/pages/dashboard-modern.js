@@ -1,5 +1,7 @@
 /** Painel redesenhado. Consome a MESMA API Express do restante do projeto. */
-import { getMeta, listMonthlySeries, listCharges, listDailyTotals } from '../api/charges.js';
+import { getOverview, listMonthlySeries, listCharges } from '../api/charges.js';
+import { listTagPolicies } from '../api/governance.js';
+import { isAuthenticated } from '../api/auth.js';
 import { listBudgets } from '../api/budgets.js';
 import { listAnomalies } from '../api/anomalies.js';
 import { listRecommendations } from '../api/recommendations.js';
@@ -25,20 +27,36 @@ function carregarFalha(erro) {
 }
 
 async function iniciar() {
+  if (!isAuthenticated()) return;
+  payload = undefined;
+  for (const id of ['dash-kpis','dash-chart','dash-donut','dash-budgets','dash-alerts','dash-recs','dash-costs','dash-governance']) {
+    $(id)?.replaceChildren(el('p', {text:'Carregando...'}));
+  }
   try {
-    const meta = await getMeta();
-    const [serie, cobrancas, diarias, orcamentos, anomalias, recomendacoes] = await Promise.all([
+    const hoje = new Date();
+    const mes = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    const currentMonth = mes(hoje);
+    const closedMonth = mes(new Date(hoje.getFullYear(), hoje.getMonth()-1, 1));
+    const previousMonth = mes(new Date(hoje.getFullYear(), hoje.getMonth()-2, 1));
+    const [overview, serie, cobrancas, orcamentos, anomalias, recomendacoes, politicas] = await Promise.all([
+      getOverview({month: closedMonth}),
       listMonthlySeries(),
-      listCharges({month: meta.closedMonth}),
-      listDailyTotals(),
-      listBudgets(),
+      listCharges({month: closedMonth}),
+      listBudgets({period: currentMonth}),
       listAnomalies(),
       listRecommendations(),
+      listTagPolicies(),
     ]);
-    payload = {meta, serie, cobrancas, diarias, orcamentos, anomalias, recomendacoes};
-    $('dash-context').textContent = `${monthFull(meta.closedMonth)} · último mês fechado · ${meta.currency}`;
-    const periodo = $('top-period');
-    if (periodo) periodo.querySelector('span').textContent = `Referência: ${monthLabel(meta.closedMonth)}/${meta.closedMonth.slice(0,4)}`;
+    const anterior = serie.find(s => s.month === previousMonth);
+    const meta = {
+      closedMonth, currentMonth, currency: 'USD',
+      totals: {potentialSavings: overview.savings.potentialSavings, previousMonthCost: anterior ? Number(anterior.billedCost) : null},
+      requiredTagKeys: politicas.filter(p => p.required).map(p => p.key),
+    };
+    payload = {meta, serie, cobrancas, orcamentos, anomalias, recomendacoes};
+    $('dash-context').textContent = `${monthFull(closedMonth)} · último mês calendário encerrado · USD`;
+    const periodo = $('top-period')?.querySelector('span');
+    if (periodo) periodo.textContent = `Referência: ${closedMonth}`;
     desenharKpis();
     desenharSerie();
     desenharDonut();
@@ -71,16 +89,16 @@ function desenharKpis() {
   const {meta, anomalias, orcamentos, cobrancas} = payload;
   const total = sumBy(cobrancas);
   const saved = meta.totals.potentialSavings;
-  const variacao = variationPct(total, meta.totals.previousMonthCost);
+  const variacao = meta.totals.previousMonthCost > 0 && cobrancas.length ? variationPct(total, meta.totals.previousMonthCost) : null;
   const ativo = anomalias.filter((a) => !['resolved','dismissed'].includes(a.status)).length;
   const totalLimite = sumBy(orcamentos,'amount');
   const totalUsado = sumBy(orcamentos,'consumed');
   const uso = totalLimite>0?100*totalUsado/totalLimite:0;
   const custoDetalhe = variacao === null ? 'Sem período comparável' : `${variacao>0?'+':''}${percent(variacao)} vs. mês anterior`;
   $('dash-kpis').replaceChildren(
-    cartaKpi({icon:'wallet',label:'Custo do mês fechado',value:dinheiro(total),detail:custoDetalhe,tone:variacao>0?'alert':'positive'}),
+    cartaKpi({icon:'wallet',label:'Custo do mês fechado',value:cobrancas.length ? dinheiro(total) : '—',detail:cobrancas.length ? custoDetalhe : 'Sem cobranças no período',tone:variacao>0?'alert':'positive'}),
     cartaKpi({icon:'leaf',label:'Economia potencial',value:dinheiro(saved),detail:`${payload.recomendacoes.length} oportunidades identificadas`,tone:'positive'}),
-    cartaKpi({icon:'pie',label:'Uso dos orçamentos',value:percent(uso,0),detail:`${dinheiro(totalUsado)} de ${dinheiro(totalLimite)} no mês atual`,tone:uso>90?'warning':'',progress:uso}),
+    cartaKpi({icon:'pie',label:'Uso dos orçamentos',value:totalLimite>0?percent(uso,0):'—',detail:`${dinheiro(totalUsado)} de ${dinheiro(totalLimite)} no mês atual`,tone:uso>90?'warning':'',progress:totalLimite>0?uso:undefined}),
     cartaKpi({icon:'alert',label:'Anomalias em aberto',value:String(ativo),detail:`${anomalias.length} registros no total`,tone:ativo>0?'alert':''}),
   );
 }
@@ -105,17 +123,13 @@ function eixoValor(v) {
 }
 function desenharSerie() {
   const modo=$('dash-chart-mode')?.value || 'monthly';
-  const lista = modo === 'daily'
-    ? payload.diarias.map((d) => ({label:shortDate(d.date),date:d.date,value:Number(d.billedCost)||0}))
-    : payload.serie.map((s) => ({label:monthLabel(s.month),date:s.month,value:Number(s.billedCost)||0,kind:s.kind}));
-  const diario = modo==='daily';
-  let serie = lista;
-  if(diario) {
-    const grupos = new Map();
-    for(const d of lista) grupos.set(d.date,(grupos.get(d.date)||0)+d.value);
-    serie=Array.from(grupos,([date,value])=>({date,label:shortDate(date),value})).sort((a,b)=>a.date.localeCompare(b.date)).slice(-30);
-  }
   const holder=$('dash-chart');
+  if (modo === 'daily') {
+    holder.replaceChildren(el('p',{text:'Série diária indisponível na API atual. Selecione a visão mensal.'}));
+    return;
+  }
+  const diario = false;
+  const serie = payload.serie.map(s => ({label:monthLabel(s.month),date:s.month,value:Number(s.billedCost)||0,kind:s.kind}));
   if(!serie.length){holder.replaceChildren(el('p',{text:'Não existem valores para o período.'}));return;}
   const W=820,H=295,L=85,R=20,T=22,B=43;
   const pw=W-L-R, ph=H-T-B;
@@ -213,8 +227,8 @@ function desenharRecomendacoes(){
 }
 function desenharCustos(){
   const area=$('dash-costs'),filter=$('dash-costs-filter');
-  const options=['Todas','AWS','Microsoft Azure','Google Cloud'];
-  const select=el('select',{'aria-label':'Filtrar custos por provedor'},...options.map((o)=>el('option',{value:o,text:o==='Todas'?'Todos os provedores':o})));
+  const options=['Todas','AWS','AZURE','GCP'];
+  const select=el('select',{'aria-label':'Filtrar custos por provedor'},...options.map((o)=>el('option',{value:o,text:({'Todas':'Todos os provedores','AZURE':'Microsoft Azure','GCP':'Google Cloud'})[o] || o})));
   filter.replaceChildren(select);
   function render(){
     const linhas=select.value==='Todas'?payload.cobrancas:payload.cobrancas.filter(c=>c.provider===select.value);
@@ -227,7 +241,7 @@ function desenharCustos(){
       const [provider,service]=r.key.split('|');
       return el('div',{class:'service-line'},
         el('div',{class:'service-line-head'},span('service-title',service),span('service-value',dinheiro(r.value))),
-        el('div',{class:'service-meter'},el('span',{style:{width:`${(100*r.value/max).toFixed(2)}%`}})),
+        el('div',{class:'service-meter'},el('span',{style:{width:`${(max>0?100*r.value/max:0).toFixed(2)}%`}})),
         span('service-sub',provider));
     }));
   }
@@ -238,7 +252,7 @@ function desenharGovernanca(){
  const area=$('dash-governance');
  const required=payload.meta.requiredTagKeys || [];
  area.replaceChildren(el('p',{class:'governance-intro',text:'As tags obrigatórias ajudam a identificar responsáveis, ambientes e custos não alocados.'}),
-  el('div',{class:'tags-required'},...required.map(tag=>span('required-tag',tag))),
+  el('div',{class:'tags-required'},...required.map(tag=>span('required-tag',tag)), ...(!required.length?[el('p',{text:'Nenhuma tag obrigatória cadastrada.'})]:[])),
   el('a',{href:'governance.html',class:'governance-cta'},'Abrir análise completa de conformidade ',icone('arrow')));
 }
 $('dash-chart-mode')?.addEventListener('change',()=>{if(payload)desenharSerie();});

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Cadastro — CloudFinOps</title>
+
+  <meta name="description"
+        content="Cadastro de usuários na plataforma CloudFinOps." />
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body class="login-body">
+  <main class="login">
+    <div class="login__panel">
+
+      <img class="login__logo"
+           src="assets/logo.svg"
+           alt="CloudFinOps"
+           width="232"
+           height="48" />
+
+      <p class="login__pitch">
+        Crie sua conta para acessar a plataforma de
+        observabilidade financeira em nuvem.
+      </p>
+
+      <form id="cadastro-form" class="form" method="post" novalidate>
+
+        <div class="form__field">
+          <label class="form__label" for="cadastro-nome">
+            Nome completo
+          </label>
+
+          <input class="form__input"
+                 type="text"
+                 id="cadastro-nome"
+                 name="name"
+                 autocomplete="name"
+                 placeholder="Digite seu nome"
+                 required />
+        </div>
+
+        <div class="form__field">
+          <label class="form__label" for="cadastro-email">
+            E-mail
+          </label>
+
+          <input class="form__input"
+                 type="email"
+                 id="cadastro-email"
+                 name="email"
+                 autocomplete="email"
+                 placeholder="nome@empresa.com"
+                 required />
+        </div>
+
+        <div class="form__field">
+          <label class="form__label" for="cadastro-senha">
+            Senha
+          </label>
+
+          <input class="form__input"
+                 type="password"
+                 id="cadastro-senha"
+                 name="password"
+                 autocomplete="new-password"
+                 aria-describedby="senha-requisitos"
+                 minlength="8"
+                 required />
+
+          <small id="senha-requisitos">
+            Utilize pelo menos 8 caracteres, uma letra e um número.
+          </small>
+        </div>
+
+        <div class="form__field">
+          <label class="form__label" for="cadastro-confirmar-senha">
+            Confirmar senha
+          </label>
+
+          <input class="form__input"
+                 type="password"
+                 id="cadastro-confirmar-senha"
+                 autocomplete="new-password"
+                 required />
+        </div>
+
+        <p class="form__error"
+           id="cadastro-erro"
+           role="alert"
+           hidden></p>
+
+        <p id="cadastro-sucesso"
+           role="status"
+           hidden></p>
+
+        <button class="form__submit"
+                type="submit"
+                id="cadastro-submit">
+          Criar conta
+        </button>
+
+      </form>
+
+      <p class="login__notice">
+        Já possui uma conta?
+        <a href="login.html">Entrar</a>
+      </p>
+
+      <p class="login__notice">
+        <b>Controle de acesso.</b>
+        Novas contas possuem inicialmente permissão de visualização.
+      </p>
+
+    </div>
+  </main>
+
+  <script type="module" src="js/pages/cadastro.js"></script>
+</body>
+</html>

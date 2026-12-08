@@ -6,10 +6,11 @@
  * das cobranças do mês corrente para o escopo escolhido.
  */
 
-import { getMeta, listCharges } from '../api/charges.js';
+import { listCharges } from '../api/charges.js';
+import { canWrite, isAuthenticated } from '../api/auth.js';
 import { listBudgets, createBudget, updateBudget, deleteBudget } from '../api/budgets.js';
 
-import { sumBy, forecastMonth, round2 } from '../core/metrics.js';
+import { sumBy, round2 } from '../core/metrics.js';
 
 import { el, mount, delegate } from '../ui/dom.js';
 import { mountSessionControls, onProfileChange } from '../ui/profile.js';
@@ -20,10 +21,10 @@ import { loadingState, errorState, emptyState } from '../ui/components/emptyStat
 import { currency, percent, integer, monthFull, providerShort } from '../format.js';
 
 const ESCOPOS = {
-  provider: 'Nuvem',
-  environment: 'Ambiente',
-  subAccountId: 'Conta',
-  serviceCategory: 'Categoria de serviço',
+  PROVIDER: 'Nuvem',
+  ENVIRONMENT: 'Ambiente',
+  SUB_ACCOUNT: 'Conta',
+  SERVICE_CATEGORY: 'Categoria de serviço',
 };
 
 let dados = null;
@@ -32,6 +33,7 @@ let editando = null;   // id em edição, ou null quando é criação
 /* ------------------------------------------------------------------ */
 
 async function iniciar() {
+  if (!isAuthenticated()) return;
   const areas = {
     context: mount('#bud-context'),
     kpis: mount('#bud-kpis'),
@@ -41,11 +43,18 @@ async function iniciar() {
 
   areas.kpis.replaceChildren(loadingState());
   areas.list.replaceChildren(loadingState());
+  areas.form.replaceChildren();
 
   try {
-    const meta = await getMeta();
+    const hoje = new Date();
+    const meta = {
+      currentMonth: `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}`,
+      currentMonthElapsedDays: hoje.getDate(),
+      currentMonthTotalDays: new Date(hoje.getFullYear(), hoje.getMonth()+1, 0).getDate(),
+      currency: 'USD',
+    };
     const [orcamentos, correntes] = await Promise.all([
-      listBudgets(),
+      listBudgets({ period: meta.currentMonth }),
       listCharges({ month: meta.currentMonth }),
     ]);
 
@@ -67,28 +76,15 @@ async function iniciar() {
 }
 
 function redesenhar(areas) {
-  // Recalcula consumo e projeção de cada orçamento a partir das cobranças.
-  dados.calculados = dados.orcamentos.map(calcular);
+  dados.calculados = dados.orcamentos;
   desenharKpis(areas.kpis);
   desenharLista(areas.list, areas);
   desenharFormulario(areas.form, areas);
 }
 
-/** Consumo e projeção vêm do dado, não de campo digitado. */
-function calcular(orcamento) {
-  const { meta, correntes } = dados;
-  const linhas = correntes.filter((c) => String(c[orcamento.scopeType]) === String(orcamento.scopeValue));
-  const consumed = round2(sumBy(linhas));
-  const forecast = forecastMonth(consumed, meta.currentMonthElapsedDays, meta.currentMonthTotalDays);
-
-  return {
-    ...orcamento,
-    consumed,
-    forecast,
-    consumedPct: orcamento.amount > 0 ? round2((consumed / orcamento.amount) * 100) : 0,
-    forecastPct: orcamento.amount > 0 ? round2((forecast / orcamento.amount) * 100) : 0,
-    status: forecast > orcamento.amount ? 'exceeding' : 'ok',
-  };
+function valorEscopo(c, tipo) {
+  return ({ PROVIDER: c.provider, ENVIRONMENT: c.cloudAccount?.environment,
+    SUB_ACCOUNT: c.cloudAccount?.accountId, SERVICE_CATEGORY: c.serviceCategory })[tipo];
 }
 
 /* ------------------------------------------------------------------ */
@@ -110,10 +106,10 @@ function desenharKpis(area) {
     {
       label: 'Projeção de fechamento',
       value: projetado,
-      meta: dados.meta.forecastConfidence === 'low'
-        ? `baixa confiança · base de ${dados.meta.forecastBasisDays} dias`
+      meta: lista.some(b => b.forecastConfidence === 'low')
+        ? `baixa confiança · projeção do backend`
         : `${percent(limite > 0 ? (projetado / limite) * 100 : 0)} do orçamento`,
-      tone: dados.meta.forecastConfidence === 'low' ? 'warn' : projetado > limite ? 'alert' : 'gain',
+      tone: lista.some(b => b.forecastConfidence === 'low') ? 'warn' : projetado > limite ? 'alert' : 'gain',
     },
     {
       label: 'Escopos com estouro previsto',
@@ -129,14 +125,14 @@ function desenharLista(area, areas) {
   if (dados.calculados.length === 0) {
     area.replaceChildren(emptyState({
       title: 'Nenhum orçamento definido',
-      message: 'Crie o primeiro orçamento no formulário ao lado.',
+      message: canWrite() ? 'Crie o primeiro orçamento no formulário ao lado.' : 'Nenhum orçamento disponível para consulta.',
     }));
     return;
   }
 
   const lista = el('ul', { class: 'budgetlist' }, ...dados.calculados.map((b) => {
-    const item = budgetBar(b);
-    item.appendChild(el('p', { class: 'budget__actions' },
+    const item = budgetBar({ ...b, scopeType: ({PROVIDER:'provider', ENVIRONMENT:'environment', SUB_ACCOUNT:'subAccountId', SERVICE_CATEGORY:'serviceCategory'})[b.scopeType] ?? b.scopeType });
+    if (canWrite()) item.appendChild(el('p', { class: 'budget__actions' },
       el('button', {
         type: 'button', class: 'pager__btn', text: 'Editar',
         dataset: { editar: b.id },
@@ -151,12 +147,14 @@ function desenharLista(area, areas) {
 
   // Delegação: dois ouvintes cobrem todos os botões da lista.
   delegate(lista, 'click', '[data-editar]', (_ev, botao) => {
+    if (!canWrite()) return;
     editando = botao.dataset.editar;
     desenharFormulario(areas.form, areas);
     areas.form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   });
 
   delegate(lista, 'click', '[data-excluir]', async (_ev, botao) => {
+    if (!canWrite()) return;
     const id = botao.dataset.excluir;
     const alvo = dados.orcamentos.find((b) => b.id === id);
     if (!window.confirm(`Excluir o orçamento "${alvo.name}"? A ação não pode ser desfeita.`)) return;
@@ -183,8 +181,12 @@ function desenharLista(area, areas) {
 /* ------------------------------------------------------------------ */
 
 function desenharFormulario(area, areas) {
+  if (!canWrite()) {
+    area.replaceChildren(el('p', { text: 'Seu perfil permite apenas consultar orçamentos.' }));
+    return;
+  }
   const alvo = editando ? dados.orcamentos.find((b) => b.id === editando) : null;
-  const tipoInicial = alvo?.scopeType ?? 'provider';
+  const tipoInicial = alvo?.scopeType ?? 'PROVIDER';
 
   const campoNome = el('input', {
     class: 'form__input', type: 'text', id: 'bud-nome',
@@ -200,7 +202,7 @@ function desenharFormulario(area, areas) {
   const erroValor = el('p', { class: 'form__error', id: 'erro-valor', role: 'alert' });
 
   const campoLimite = el('input', {
-    class: 'form__input', type: 'number', id: 'bud-limite', min: '1', step: '50',
+    class: 'form__input', type: 'number', id: 'bud-limite', min: '0.01', step: '0.01', max: '100000000',
     value: alvo ? String(alvo.amount) : '', placeholder: '5000',
   });
   const erroLimite = el('p', { class: 'form__error', id: 'erro-limite', role: 'alert' });
@@ -211,10 +213,11 @@ function desenharFormulario(area, areas) {
   /** Opções de escopo saem do próprio dado, nunca de lista fixa. */
   function preencherValores() {
     const tipo = campoTipo.value;
-    const valores = [...new Set(dados.correntes.map((c) => c[tipo]).filter(Boolean))].sort();
+    const fixos = tipo === 'PROVIDER' ? ['AWS','AZURE','GCP'] : tipo === 'ENVIRONMENT' ? ['PROD','STAGING','DEV'] : [];
+    const valores = [...new Set([...fixos, ...dados.correntes.map(c => valorEscopo(c, tipo)), ...(alvo?.scopeType === tipo ? [alvo.scopeValue] : [])].filter(Boolean))].sort();
     campoValor.replaceChildren(...valores.map((v) => el('option', {
       value: v,
-      text: tipo === 'provider' ? providerShort(v) : v,
+      text: tipo === 'PROVIDER' ? ({AZURE:'Microsoft Azure',GCP:'Google Cloud'})[v] || v : v,
       selected: v === alvo?.scopeValue,
     })));
     atualizarPrevia();
@@ -223,7 +226,8 @@ function desenharFormulario(area, areas) {
   /** Mostra o consumo real do escopo antes de salvar. */
   function atualizarPrevia() {
     const linhas = dados.correntes.filter(
-      (c) => String(c[campoTipo.value]) === String(campoValor.value));
+      (c) => String(valorEscopo(c, campoTipo.value)) === String(campoValor.value));
+    if (!campoValor.value) { previa.textContent = "Nenhum escopo disponível para seleção."; return; }
     const consumo = round2(sumBy(linhas));
     const limite = Number(campoLimite.value) || 0;
     previa.textContent = limite > 0
@@ -262,33 +266,33 @@ function desenharFormulario(area, areas) {
     erroGeral);
 
   form.addEventListener('submit', async (evento) => {
-    evento.preventDefault();          // sem isto a página recarrega
+    evento.preventDefault();
+    if (!canWrite()) return;
     erroGeral.replaceChildren();
 
     const nome = campoNome.value.trim();
     const limite = Number(campoLimite.value);
     let valido = true;
 
-    if (nome.length < 3) {
-      erroNome.textContent = 'Informe um nome com ao menos 3 caracteres.';
+    if (nome.length < 3 || nome.length > 120) {
+      erroNome.textContent = 'Informe um nome de 3 a 120 caracteres.';
       valido = false;
     }
     if (!campoValor.value) {
       erroValor.textContent = 'Selecione um escopo.';
       valido = false;
     }
-    if (!limite || limite <= 0) {
-      erroLimite.textContent = 'Informe um limite maior que zero.';
+    if (!Number.isFinite(limite) || limite <= 0 || limite > 100000000) {
+      erroLimite.textContent = 'Informe um limite positivo de até 100 milhões.';
       valido = false;
     }
     if (!valido) return;
 
     const corpo = {
       name: nome,
-      provider: campoTipo.value === 'provider' ? campoValor.value : (alvo?.provider ?? 'Multicloud'),
       scopeType: campoTipo.value,
       scopeValue: campoValor.value,
-      period: dados.meta.currentMonth,
+      period: alvo?.period ?? dados.meta.currentMonth,
       amount: limite,
       alertThresholdPct: alvo?.alertThresholdPct ?? 80,
     };
@@ -298,7 +302,7 @@ function desenharFormulario(area, areas) {
 
     try {
       if (alvo) {
-        const salvo = await updateBudget(alvo.id, { ...corpo, id: alvo.id });   // PUT
+        const salvo = await updateBudget(alvo.id, corpo);   // PUT
         dados.orcamentos = dados.orcamentos.map((b) => (b.id === alvo.id ? salvo : b));
         editando = null;
       } else {

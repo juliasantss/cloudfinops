@@ -1,22 +1,65 @@
-/**
- * Recomendações de otimização.
- */
 
 import { get, patch } from './client.js';
 
-/** @param {object} filtros  { priority, status, provider } */
-export function listRecommendations(filtros = {}) {
-  return get('/recommendations', filtros);
+function normalizarRecomendacao(item) {
+  return {
+    ...item,
+    status: item.status?.toLowerCase(),
+    priority: item.priority?.toLowerCase(),
+  };
 }
 
-export function getRecommendation(id) {
-  return get(`/recommendations/${id}`);
+export async function listRecommendations(filtros = {}) {
+  const params = { ...filtros };
+
+  if (params.status) {
+    params.status = params.status.toUpperCase();
+  }
+
+  if (params.priority) {
+    params.priority = params.priority.toUpperCase();
+  }
+
+  const recomendacoes = [];
+  let page = 1;
+
+  while (true) {
+    const resposta = await get('/recommendations', {
+      ...params,
+      page,
+      pageSize: 100,
+    });
+
+    recomendacoes.push(...resposta.data);
+
+    if (
+      recomendacoes.length >= resposta.meta.total ||
+      resposta.data.length === 0
+    ) {
+      break;
+    }
+
+    page++;
+  }
+
+  return recomendacoes.map(normalizarRecomendacao);
 }
 
-/**
- * Altera o status da recomendação.
- * @param {'open'|'investigating'|'resolved'|'dismissed'|'blocked'} status
- */
-export function updateRecommendationStatus(id, status) {
-  return patch(`/recommendations/${id}`, { status });
+export async function getRecommendation(id) {
+  return normalizarRecomendacao(
+    await get(`/recommendations/${id}`)
+  );
+}
+
+export function getRecommendationSummary() {
+  return get('/recommendations/summary');
+}
+
+export async function updateRecommendationStatus(id, status) {
+  const resposta = await patch(
+    `/recommendations/${id}/status`,
+    { status: status.toUpperCase() }
+  );
+
+  return normalizarRecomendacao(resposta);
 }

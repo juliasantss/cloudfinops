@@ -10,9 +10,8 @@
 
 /** Prefixo das rotas Express, igual ao exemplo do professor. */
 export const API_BASE = typeof window === 'undefined'
-  ? 'http://localhost:3000/api'
-  : `${window.location.origin}/api`;
-
+  ? 'http://localhost:3000/api/v1'
+  : `${window.location.origin}/api/v1`;
 /** Tempo máximo de espera por resposta, em milissegundos. */
 export const REQUEST_TIMEOUT = 8000;
 

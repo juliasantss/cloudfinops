@@ -1,130 +1,192 @@
+
 /**
- * Perfil de visualização e sessão de demonstração.
+ * Gerenciamento da sessão autenticada e dos
+ * perfis de visualização do CloudFinOps.
  *
- * O perfil condiciona densidade de informação e exibição de detalhe técnico.
- * É uma preferência de exibição, NÃO controle de acesso: nada aqui impede
- * ninguém de ver nada. Autorização por papel é o Projeto 1.2.
+ * As permissões de acesso são definidas pelo back-end.
+ * Os perfis de visualização são apenas preferências
+ * de apresentação das informações.
  */
 
-import { VIEW_PROFILES, DEFAULT_PROFILE, PROFILE_STORAGE_KEY } from '../config.js';
-import { el, delegate } from './dom.js';
+import {
+  VIEW_PROFILES,
+  DEFAULT_PROFILE,
+  PROFILE_STORAGE_KEY
+} from '../config.js';
 
-const SESSION_KEY = 'cloudfinops:session';
+import {
+  getCurrentUser,
+  isAuthenticated,
+  logout
+} from '../api/auth.js';
 
-/* ------------------------------------------------------------------ */
-/* Sessão                                                              */
-/* ------------------------------------------------------------------ */
+import { el } from './dom.js';
 
-/** Grava a sessão de demonstração. */
-export function startSession(usuario, perfil) {
-  const sessao = {
+// ==========================================
+// 1. SESSÃO AUTENTICADA
+// ==========================================
+
+export function getSession() {
+  if (!isAuthenticated()) {
+    return null;
+  }
+
+  const usuario = getCurrentUser();
+
+  if (!usuario) {
+    return null;
+  }
+
+  return {
     userId: usuario.id,
     name: usuario.name,
     email: usuario.email,
-    jobTitle: usuario.jobTitle,
-    team: usuario.team,
-    profile: perfil ?? usuario.profile ?? DEFAULT_PROFILE,
-    startedAt: new Date().toISOString(),
+    role: usuario.role,
+    jobTitle: usuario.jobTitle || usuario.role,
+    team: usuario.team || '',
+    profile: getProfileId()
   };
-  localStorage.setItem(SESSION_KEY, JSON.stringify(sessao));
-  localStorage.setItem(PROFILE_STORAGE_KEY, sessao.profile);
-  return sessao;
 }
 
-/** Sessão atual, ou null. */
-export function getSession() {
+export async function endSession() {
   try {
-    const bruto = localStorage.getItem(SESSION_KEY);
-    return bruto ? JSON.parse(bruto) : null;
-  } catch {
-    return null;
+    await logout();
+  } finally {
+    localStorage.removeItem('cloudfinops:session');
+    localStorage.removeItem(PROFILE_STORAGE_KEY);
   }
 }
 
-export function endSession() {
-  localStorage.removeItem(SESSION_KEY);
-  localStorage.removeItem(PROFILE_STORAGE_KEY);
-}
+// ==========================================
+// 2. PERFIS DE VISUALIZAÇÃO
+// ==========================================
 
-/* ------------------------------------------------------------------ */
-/* Perfil                                                              */
-/* ------------------------------------------------------------------ */
-
-/** Identificador do perfil ativo. */
 export function getProfileId() {
-  const salvo = localStorage.getItem(PROFILE_STORAGE_KEY);
-  return salvo && VIEW_PROFILES[salvo] ? salvo : DEFAULT_PROFILE;
+  const salvo = localStorage.getItem(
+    PROFILE_STORAGE_KEY
+  );
+
+  return salvo && VIEW_PROFILES[salvo]
+    ? salvo
+    : DEFAULT_PROFILE;
 }
 
-/** Configuração completa do perfil ativo. */
 export function getProfile() {
   return VIEW_PROFILES[getProfileId()];
 }
 
-/** Troca o perfil e avisa quem estiver ouvindo. */
 export function setProfile(id) {
   if (!VIEW_PROFILES[id]) return;
+
   localStorage.setItem(PROFILE_STORAGE_KEY, id);
 
-  const sessao = getSession();
-  if (sessao) {
-    sessao.profile = id;
-    localStorage.setItem(SESSION_KEY, JSON.stringify(sessao));
-  }
-
-  window.dispatchEvent(new CustomEvent('profile:change', { detail: { profile: id } }));
+  window.dispatchEvent(
+    new CustomEvent('profile:change', {
+      detail: { profile: id }
+    })
+  );
 }
 
-/** Registra um ouvinte para troca de perfil. Devolve a função que o remove. */
 export function onProfileChange(handler) {
-  const ouvinte = (ev) => handler(ev.detail.profile);
-  window.addEventListener('profile:change', ouvinte);
-  return () => window.removeEventListener('profile:change', ouvinte);
+  const ouvinte = (evento) => {
+    handler(evento.detail.profile);
+  };
+
+  window.addEventListener(
+    'profile:change',
+    ouvinte
+  );
+
+  return () => {
+    window.removeEventListener(
+      'profile:change',
+      ouvinte
+    );
+  };
 }
 
-/* ------------------------------------------------------------------ */
-/* Controle no cabeçalho                                               */
-/* ------------------------------------------------------------------ */
+// ==========================================
+// 3. CONTROLES DO CABEÇALHO
+// ==========================================
 
-/**
- * Monta, na barra superior, o seletor de perfil e a identificação da sessão.
- * Sem sessão, oferece o acesso.
- */
 export function mountSessionControls(container) {
   const sessao = getSession();
 
   if (!sessao) {
     container.replaceChildren(
-      el('a', { class: 'session__link', href: 'login.html', text: 'Acessar' }),
+      el('a', {
+        class: 'session__link',
+        href: 'login.html',
+        text: 'Acessar'
+      })
     );
+
     return;
   }
+
+  const papeis = {
+    VIEWER: 'Visualizador',
+    ANALYST: 'Analista',
+    ADMIN: 'Administrador'
+  };
 
   const seletor = el('select', {
     class: 'session__select',
     'aria-label': 'Perfil de visualização',
     on: {
-      // Evento `change` em campo de seleção.
-      change: (ev) => setProfile(ev.target.value),
-    },
-  }, ...Object.entries(VIEW_PROFILES).map(([id, cfg]) =>
-    el('option', { value: id, text: cfg.label, selected: id === getProfileId() })));
+      change: (evento) => {
+        setProfile(evento.target.value);
+      }
+    }
+  },
+    ...Object.entries(VIEW_PROFILES).map(
+      ([id, cfg]) => el('option', {
+        value: id,
+        text: cfg.label,
+        selected: id === getProfileId()
+      })
+    )
+  );
 
   container.replaceChildren(
-    el('span', { class: 'session__user' },
-      el('span', { class: 'session__name', text: sessao.name }),
-      el('span', { class: 'session__role', text: sessao.jobTitle })),
+    el('span', {
+      class: 'session__user'
+    },
+      el('span', {
+        class: 'session__name',
+        text: sessao.name
+      }),
+      el('span', {
+        class: 'session__role',
+        text: papeis[sessao.role] || sessao.role || ''
+      })
+    ),
+
     seletor,
+
     el('button', {
       type: 'button',
       class: 'session__exit',
       text: 'Sair',
       on: {
-        click: () => {
-          endSession();
-          window.location.href = 'login.html';
-        },
-      },
-    }),
+        click: async (evento) => {
+          const botao = evento.currentTarget;
+
+          botao.disabled = true;
+          botao.textContent = 'Saindo…';
+
+          try {
+            await endSession();
+          } catch (erro) {
+            console.warn(
+              'Não foi possível confirmar o logout no servidor.',
+              erro
+            );
+          } finally {
+            window.location.replace('login.html');
+          }
+        }
+      }
+    })
   );
 }

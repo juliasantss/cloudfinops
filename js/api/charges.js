@@ -1,41 +1,80 @@
+
 /**
- * Recursos de custo da API.
- *
- * Cada função devolve dado cru; nenhuma formata e nenhuma toca no DOM.
- * A camada de página decide o que fazer com o resultado.
+ * Integração dos recursos de custo com a API Express.
+ * Nenhuma função desta camada manipula o DOM.
  */
 
 import { get } from './client.js';
 
-/** Metadados e totais consolidados do período. */
-export function getMeta() {
-  return get('/meta');
+/** Indicadores consolidados do período. */
+export function getOverview(filtros = {}) {
+  return get('/metrics/overview', filtros);
 }
 
-/** Fontes de dados conectadas, com versão FOCUS e última sincronização. */
-export function listDataSources() {
-  return get('/dataSources');
+/** Resumo de custos. */
+export function getCostSummary(filtros = {}) {
+  return get('/charges/summary', filtros);
 }
 
-/** Série mensal para o gráfico de evolução. */
+/** Série mensal de custos. */
 export function listMonthlySeries() {
-  return get('/monthlySeries');
+  return get('/charges/monthly');
 }
 
-/**
- * Cobranças mensais agregadas.
- * @param {object} filtros  { month, provider, serviceCategory, subAccountId }
- */
-export function listCharges(filtros = {}) {
-  return get('/charges', filtros);
+/** Custos por conta. */
+export function listChargesByAccount(filtros = {}) {
+  return get('/charges/by-account', filtros);
 }
 
-/** Série diária por serviço, usada na detecção de anomalias. */
-export function listDailyCharges(filtros = {}) {
-  return get('/dailyCharges', filtros);
+/** Listagem paginada de cobranças. */
+export async function listCharges(filtros = {}) {
+  const cobrancas = [];
+  let page = 1;
+  const pageSize = 100;
+
+  while (true) {
+    const resposta = await get('/charges', {
+      ...filtros,
+      page,
+      pageSize,
+    });
+
+    cobrancas.push(...resposta.data);
+
+    if (
+      cobrancas.length >= resposta.meta.total ||
+      resposta.data.length === 0
+    ) {
+      break;
+    }
+
+    page++;
+  }
+
+  return cobrancas;
 }
 
-/** Série diária consolidada por provedor. */
-export function listDailyTotals(filtros = {}) {
-  return get('/dailyTotals', filtros);
+/** Compatibilidade temporária com as páginas antigas. */
+export async function getMeta() {
+  throw new Error(
+    'A rota de metadados não está disponível na API atual.'
+  );
+}
+
+export async function listDataSources() {
+  throw new Error(
+    'A consulta de fontes de dados não está disponível na API atual.'
+  );
+}
+
+export async function listDailyCharges() {
+  throw new Error(
+    'A série diária de cobranças não está disponível na API atual.'
+  );
+}
+
+export async function listDailyTotals() {
+  throw new Error(
+    'A série diária consolidada não está disponível na API atual.'
+  );
 }
