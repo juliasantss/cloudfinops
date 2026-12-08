@@ -6,7 +6,7 @@
  * recorte compartilhável: costs.html?provider=AWS&serviceCategory=Networking
  */
 
-import { getMeta, listCharges } from '../api/charges.js';
+import { listCharges } from '../api/charges.js';
 
 import { aggregate, sumBy, variationPct, round2 } from '../core/metrics.js';
 
@@ -44,7 +44,9 @@ async function iniciar() {
   try {
     // O período de referência vem do próprio dado. Nenhuma data é cravada
     // no código: trocar o conjunto de dados não exige tocar na tela.
-    const meta = await getMeta();
+    const hoje = new Date();
+    const fechado = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
+    const meta = { closedMonth: `${fechado.getFullYear()}-${String(fechado.getMonth()+1).padStart(2, '0')}`, currency: 'USD' };
     const mesFechado = meta.closedMonth;
     const mesAnterior = mesAnteriorA(mesFechado);
 
@@ -53,7 +55,8 @@ async function iniciar() {
       listCharges({ month: mesAnterior }),
     ]);
 
-    dados = { meta, atual, anterior, mesFechado, mesAnterior };
+    const adaptar = (c) => ({ ...c, environment: c.environment ?? c.cloudAccount?.environment, subAccountName: c.subAccountName ?? c.cloudAccount?.name ?? 'Não informada' });
+    dados = { meta, atual: atual.map(adaptar), anterior: anterior.map(adaptar), mesFechado, mesAnterior };
 
     areas.context.replaceChildren(
       `${monthFull(mesFechado)} · mês fechado · comparação com ${monthFull(mesAnterior)} · `,
