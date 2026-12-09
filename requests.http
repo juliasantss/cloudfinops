@@ -79,7 +79,10 @@ GET {{host}}/auth/me
 Authorization: Bearer {{accessToken}}
 
 ### Trocar o perfil de visualização
-PATCH {{host}}/auth/me
+# Perfil é o modo de exibição (Executivo, FinOps, Engenharia) — não é
+# permissão. O papel (VIEWER, ANALYST, ADMIN) é definido no servidor e
+# não pode ser alterado pelo próprio usuário.
+PATCH {{host}}/auth/me/profile
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
@@ -140,7 +143,7 @@ GET {{host}}/charges?month=novembro
 Authorization: Bearer {{accessToken}}
 
 ### Série mensal
-GET {{host}}/charges/trend?months=6
+GET {{host}}/charges/monthly
 Authorization: Bearer {{accessToken}}
 
 ###############################################################################
@@ -232,15 +235,27 @@ Authorization: Bearer {{accessToken}}
 ###############################################################################
 
 ### Listar anomalias abertas, mais graves primeiro
+# Rode este bloco PRIMEIRO: ele guarda o id da primeira anomalia,
+# e os blocos seguintes usam esse id sozinhos.
+# @name listaAnomalias
 GET {{host}}/anomalies?status=OPEN&sort=severity
 Authorization: Bearer {{accessToken}}
 
-### Resumo de economia
-GET {{host}}/recommendations/savings-summary
+@anomaliaId = {{listaAnomalias.response.body.data[0].id}}
+
+### Listar recomendações
+# @name listaRecomendacoes
+GET {{host}}/recommendations
 Authorization: Bearer {{accessToken}}
 
-### Mudar o status — troque o id por um da listagem acima
-PATCH {{host}}/anomalies/COLE-O-ID-AQUI/status
+@recomendacaoId = {{listaRecomendacoes.response.body.data[0].id}}
+
+### Resumo de economia
+GET {{host}}/recommendations/summary
+Authorization: Bearer {{accessToken}}
+
+### Mudar o status da anomalia
+PATCH {{host}}/anomalies/{{anomaliaId}}/status
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
@@ -249,7 +264,9 @@ Content-Type: application/json
 }
 
 ### Tentar reabrir uma anomalia já resolvida — 422
-PATCH {{host}}/anomalies/COLE-O-ID-AQUI/status
+# Rode o bloco acima duas vezes antes deste (INVESTIGATING e depois
+# RESOLVED), para a transição ser de fato recusada.
+PATCH {{host}}/anomalies/{{anomaliaId}}/status
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
@@ -257,8 +274,8 @@ Content-Type: application/json
   "status": "OPEN"
 }
 
-### Atribuir a alguém
-PATCH {{host}}/recommendations/COLE-O-ID-AQUI/assign
+### Atribuir responsável — existe apenas para anomalias
+PATCH {{host}}/anomalies/{{anomaliaId}}/assign
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
@@ -408,12 +425,9 @@ Authorization: Bearer {{accessToken}}
 # ==========================================
 
 @frontBaseUrl = http://localhost:3000/api/v1
-@frontAccessToken = COLE_O_ACCESS_TOKEN
-@frontRefreshToken = COLE_O_REFRESH_TOKEN
-@frontBudgetId = COLE_O_ID_DO_ORCAMENTO
-@frontAnomalyId = COLE_O_ID_DA_ANOMALIA
-@frontRecommendationId = COLE_O_ID_DA_RECOMENDACAO
-@frontScenarioId = COLE_O_ID_DO_CENARIO
+# Os identificadores abaixo se preenchem sozinhos conforme você executa
+# os blocos: o login guarda os tokens, cada criação guarda o id do que
+# criou, e cada listagem guarda o id do primeiro item. Execute na ordem.
 
 ### 1. Verificar disponibilidade da API
 
@@ -431,7 +445,7 @@ Content-Type: application/json
 }
 
 ### 3. Login
-
+# @name frontLogin
 POST {{frontBaseUrl}}/auth/login
 Content-Type: application/json
 
@@ -439,6 +453,9 @@ Content-Type: application/json
   "email": "integracao@exemplo.com",
   "password": "SenhaTeste123"
 }
+
+@frontAccessToken = {{frontLogin.response.body.accessToken}}
+@frontRefreshToken = {{frontLogin.response.body.refreshToken}}
 
 ### 4. Teste de credenciais inválidas
 # Esperado: HTTP 401
@@ -498,7 +515,7 @@ Authorization: Bearer {{frontAccessToken}}
 ### 13. Criar orçamento
 # ADMIN ou ANALYST: esperado HTTP 201
 # VIEWER: esperado HTTP 403
-
+# @name frontNovoOrcamento
 POST {{frontBaseUrl}}/budgets
 Authorization: Bearer {{frontAccessToken}}
 Content-Type: application/json
@@ -511,6 +528,8 @@ Content-Type: application/json
   "amount": 1000,
   "alertThresholdPct": 80
 }
+
+@frontBudgetId = {{frontNovoOrcamento.response.body.id}}
 
 ### 14. Consultar orçamento específico
 
@@ -555,9 +574,11 @@ GET {{frontBaseUrl}}/anomalies?page=1&pageSize=20
 Authorization: Bearer {{frontAccessToken}}
 
 ### 19. Filtrar anomalias abertas
-
+# @name frontListaAnomalias
 GET {{frontBaseUrl}}/anomalies?status=OPEN
 Authorization: Bearer {{frontAccessToken}}
+
+@frontAnomalyId = {{frontListaAnomalias.response.body.data[0].id}}
 
 ### 20. Alterar status de anomalia
 # Requer permissão de escrita
@@ -571,9 +592,11 @@ Content-Type: application/json
 }
 
 ### 21. Listar recomendações
-
+# @name frontListaRecomendacoes
 GET {{frontBaseUrl}}/recommendations?page=1&pageSize=20
 Authorization: Bearer {{frontAccessToken}}
+
+@frontRecommendationId = {{frontListaRecomendacoes.response.body.data[0].id}}
 
 ### 22. Resumo das recomendações
 
@@ -637,7 +660,7 @@ GET {{frontBaseUrl}}/scenarios
 Authorization: Bearer {{frontAccessToken}}
 
 ### 33. Salvar cenário de teste
-
+# @name frontNovoCenario
 POST {{frontBaseUrl}}/scenarios
 Authorization: Bearer {{frontAccessToken}}
 Content-Type: application/json
@@ -654,6 +677,8 @@ Content-Type: application/json
   "monthlyCost": 120,
   "spread": 40
 }
+
+@frontScenarioId = {{frontNovoCenario.response.body.id}}
 
 ### 34. Excluir cenário de teste
 
