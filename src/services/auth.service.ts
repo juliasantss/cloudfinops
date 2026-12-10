@@ -14,7 +14,7 @@ import type { Prisma, User, ViewProfile } from '@prisma/client';
 
 import { prisma } from '../config/prisma.js';
 import { env } from '../config/env.js';
-import { conflict, invalidCredentials, unauthorized, notFound } from '../errors/AppError.js';
+import { conflict, invalidCredentials, unauthorized, notFound, forbidden } from '../errors/AppError.js';
 import type { RegisterInput, LoginInput } from '../validators/auth.validators.js';
 
 /** Campos devolvidos ao cliente. `passwordHash` jamais entra nesta lista. */
@@ -24,6 +24,7 @@ const CAMPOS_PUBLICOS = {
   email: true,
   role: true,
   profile: true,
+  allowedProfiles: true,
   jobTitle: true,
   team: true,
   createdAt: true,
@@ -237,11 +238,9 @@ export async function atualizarPerfilDeVisualizacao(
   id: string,
   profile: ViewProfile,
 ): Promise<UsuarioPublico> {
-  return prisma.user.update({
-    where: { id },
-    data: { profile },
-    select: CAMPOS_PUBLICOS,
-  });
+  const result = await prisma.user.updateMany({ where: { id, active: true, allowedProfiles: { has: profile } }, data: { profile } });
+  if (!result.count) throw forbidden("Perfil não autorizado.");
+  return buscarPorId(id);
 }
 
 /**

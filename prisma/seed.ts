@@ -151,6 +151,7 @@ async function main() {
       email,
       passwordHash: await bcrypt.hash(senha, 10),
       role: 'ADMIN',
+      allowedProfiles: ['EXECUTIVE', 'FINOPS', 'ENGINEERING'],
       profile: 'FINOPS',
       team: 'plataforma',
       jobTitle: 'Administrador da plataforma',

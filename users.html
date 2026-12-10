@@ -1,61 +1,403 @@
 <!DOCTYPE html>
-
 <html lang="pt-BR" data-theme="dark">
+
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Usuários — CloudFinOps</title>
-<meta content="Administração de papéis e permissões dos usuários do CloudFinOps." name="description"/>
-<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
-<link href="css/styles.css" rel="stylesheet"/>
-<link href="css/users.css" rel="stylesheet"/>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+
+    <title>Usuários e permissões | CloudFinOps</title>
+
+    <meta content="Administração de papéis, perfis e permissões dos usuários do CloudFinOps." name="description"/>
+
+    <link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+    <link href="css/styles.css" rel="stylesheet"/>
+    <link href="css/users.css" rel="stylesheet"/>
 </head>
+
 <body>
-<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+<a class="skip-link" href="#conteudo">
+    Pular para o conteúdo
+</a>
+
 <!-- #region topbar (bloco repetido em todas as telas) -->
-
-
 <!-- #endregion topbar -->
-<svg aria-hidden="true" class="app-sprite" xmlns="http://www.w3.org/2000/svg"><defs><symbol fill="none" id="i-cloud" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M20 16.2a4.2 4.2 0 0 0-1.3-8.1A7 7 0 0 0 5.3 10 4 4 0 0 0 6 18h13"></path></symbol><symbol fill="none" id="i-home" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3z"></path><path d="M9 20v-7h6v7"></path></symbol><symbol fill="none" id="i-cost" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="10" rx="1" width="4" x="3" y="11"></rect><rect height="16" rx="1" width="4" x="10" y="5"></rect><rect height="19" rx="1" width="4" x="17" y="2"></rect></symbol><symbol fill="none" id="i-wallet" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="15" rx="3" width="18" x="3" y="6"></rect><path d="M3 10V6a3 3 0 0 1 3-3h12"></path><path d="M16 14h5v4h-5a2 2 0 0 1 0-4z"></path></symbol><symbol fill="none" id="i-alert" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m12 3 10 18H2L12 3z"></path><path d="M12 9v5m0 3v.1"></path></symbol><symbol fill="none" id="i-bulb" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M9 18h6m-6 3h6M7 14a7 7 0 1 1 10 0l-2 3H9z"></path></symbol><symbol fill="none" id="i-shield" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m12 2 9 4v6c0 5-3.6 8.3-9 10-5.4-1.7-9-5-9-10V6z"></path><path d="m9 12 2 2 4-4"></path></symbol><symbol fill="none" id="i-calculator" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="20" rx="2" width="16" x="4" y="2"></rect><path d="M8 6h8M8 11h2m4 0h2m-8 4h2m4 0h2"></path></symbol><symbol fill="none" id="i-info" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 11v6m0-10v.1"></path></symbol><symbol fill="none" id="i-users" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 2 4v1"></path></symbol><symbol fill="none" id="i-menu" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></symbol><symbol fill="none" id="i-search" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></symbol><symbol fill="none" id="i-bell" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10"></path><path d="M10 21h4"></path></symbol><symbol fill="none" id="i-sun" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></symbol><symbol fill="none" id="i-moon" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"></path></symbol><symbol fill="none" id="i-arrow" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"></path></symbol><symbol fill="none" id="i-chevron" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol><symbol fill="none" id="i-calendar" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="5"></rect><path d="M7 3v4m10-4v4M3 10h18"></path></symbol><symbol fill="none" id="i-chart" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M4 19V5m0 14h17M7 15l5-5 4 3 5-7"></path></symbol><symbol fill="none" id="i-pie" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M12 2v10h10A10 10 0 1 1 12 2zm3 0a10 10 0 0 1 7 7h-7z"></path></symbol><symbol fill="none" id="i-leaf" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M20 4C10 4 4 8 4 16a5 5 0 0 0 5 5c8 0 12-6 11-17Z"></path><path d="M6 19c2-4 6-7 11-10"></path></symbol><symbol fill="none" id="i-activity" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"></path></symbol><symbol fill="none" id="i-book" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="18" rx="2" width="16" x="4" y="3"></rect><path d="M8 7h8M8 12h8"></path></symbol></defs></svg>
-<div class="mobile-shade" data-close-sidebar=""></div>
-<aside aria-label="Menu lateral" class="app-sidebar" id="app-sidebar">
-<a class="app-logo" href="index.html"><svg aria-hidden="true" class="app-icon"><use href="#i-cloud"></use></svg><span>Cloud<strong>FinOps</strong></span></a>
-<div class="sidebar-label">GERENCIAMENTO</div>
-<nav aria-label="Navegação principal" class="side-links"><a class="side-link" href="index.html"><svg aria-hidden="true" class="app-icon"><use href="#i-home"></use></svg><span>Início</span></a><a class="side-link" href="costs.html"><svg aria-hidden="true" class="app-icon"><use href="#i-cost"></use></svg><span>Custos</span></a><a class="side-link" href="budgets.html"><svg aria-hidden="true" class="app-icon"><use href="#i-wallet"></use></svg><span>Orçamentos</span></a><a class="side-link" href="anomalies.html"><svg aria-hidden="true" class="app-icon"><use href="#i-alert"></use></svg><span>Anomalias</span></a><a class="side-link" href="recommendations.html"><svg aria-hidden="true" class="app-icon"><use href="#i-bulb"></use></svg><span>Recomendações</span></a><a class="side-link" href="governance.html"><svg aria-hidden="true" class="app-icon"><use href="#i-shield"></use></svg><span>Governança</span></a><a class="side-link" href="calculator.html"><svg aria-hidden="true" class="app-icon"><use href="#i-calculator"></use></svg><span>Simulador</span></a><a class="side-link" href="sobre.html"><svg aria-hidden="true" class="app-icon"><use href="#i-info"></use></svg><span>Sobre o projeto</span></a></nav>
-<div class="sidebar-foot"><span class="pulse"></span> Ambiente de demonstração<br/><small>Dados sintéticos · FOCUS 1.4</small></div>
-</aside>
-<header class="app-topbar">
-<button aria-label="Abrir menu" class="mobile-menu icon-button" data-open-sidebar=""><svg aria-hidden="true" class="app-icon"><use href="#i-menu"></use></svg></button>
-<form autocomplete="off" class="quick-search" id="quick-search-form" role="search">
-<svg aria-hidden="true" class="app-icon"><use href="#i-search"></use></svg>
-<input aria-controls="quick-results" aria-expanded="false" aria-label="Buscar páginas do CloudFinOps" id="quick-search" placeholder="Buscar uma página..." type="search"/>
-<div class="quick-results" hidden="" id="quick-results"></div>
-</form>
-<div class="topbar-actions">
-<span class="top-period" id="top-period"><svg aria-hidden="true" class="app-icon"><use href="#i-calendar"></use></svg> <span>Dados de demonstração</span></span>
-<a aria-label="Ver anomalias" class="icon-button notification" href="anomalies.html"><svg aria-hidden="true" class="app-icon"><use href="#i-bell"></use></svg><i></i></a>
-<button aria-label="Alternar tema" class="icon-button theme-icon" data-theme-toggle="" title="Alternar tema" type="button"><svg aria-hidden="true" class="app-icon"><use href="#i-moon"></use></svg></button>
-<div class="session app-session" id="session-controls"></div>
-</div>
-</header><main class="page app-main" id="conteudo">
-<div class="container app-page-content">
-  <div class="page__head"><h1>Gerenciamento de usuários</h1><p class="page__context" id="users-context">Apenas administradores</p></div>
-  <section class="users-panel" aria-label="Usuários">
-    <p class="users-description">Defina o acesso dos usuários cadastrados. Novos usuários recebem acesso de Visualizador por padrão. Para aplicar um papel alterado, o usuário deve atualizar sua sessão.</p>
-    <p class="users-message" id="users-message" role="status"></p>
-    <div class="users-table-wrap" id="users-table-area"></div>
-    <nav class="users-pager" aria-label="Paginação de usuários">
-      <button type="button" id="users-prev">Anterior</button>
-      <span id="users-pagination"></span>
-      <button type="button" id="users-next">Próxima</button>
-    </nav>
-  </section>
-</div>
-</main>
-<!-- #region footer (bloco repetido em todas as telas) -->
 
+<svg aria-hidden="true" class="app-sprite" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+
+        <symbol fill="none" id="i-cloud" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M20 16.2a4.2 4.2 0 0 0-1.3-8.1A7 7 0 0 0 5.3 10 4 4 0 0 0 6 18h13"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-home" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="m3 10 9-7 9 7v10H3z"></path>
+            <path d="M9 20v-7h6v7"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-cost" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect height="10" rx="1" width="4" x="3" y="11"></rect>
+            <rect height="16" rx="1" width="4" x="10" y="5"></rect>
+            <rect height="19" rx="1" width="4" x="17" y="2"></rect>
+        </symbol>
+
+        <symbol fill="none" id="i-wallet" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect height="15" rx="3" width="18" x="3" y="6"></rect>
+            <path d="M4 7V6a3 3 0 0 1 3-3h12"></path>
+            <path d="M16 14h5v4h-5a2 2 0 0 1 0-4z"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-alert" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="m12 3 10 18H2L12 3z"></path>
+            <path d="M12 9v5m0 3v.1"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-bulb" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M9 18h6m-6 3h6M7 14a7 7 0 1 1 10 0l-2 3H9z"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-shield" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="m12 2 9 4v6c0 5-3.6 8.3-9 10-5.4-1.7-9-5-9-10V6z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-calculator" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect height="20" rx="2" width="16" x="4" y="2"></rect>
+            <path d="M8 6h8M8 11h2m4 0h2m-8 4h2m4 0h2"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-info" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 11v6m0-10v.1"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-users" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="9" cy="8" r="3"></circle>
+            <path d="M3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m2 4a5 5 0 0 1 2 4v1"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-menu" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-search" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16 16 5 5"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-bell" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10"></path>
+            <path d="M10 21h4"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-sun" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+            <circle cx="12" cy="12" r="4"></circle>
+        </symbol>
+
+        <symbol fill="none" id="i-moon" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-arrow" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M4 12h16m-7-7 7 7-7 7"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-chevron" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="m9 18 6-6-6-6"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-calendar" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect height="16" rx="2" width="18" x="3" y="5"></rect>
+            <path d="M7 3v4m10-4v4M3 10h18"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-chart" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M4 19V5m0 14h17M7 15l5-5 4 3 5-7"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-pie" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M12 2v10h10A10 10 0 1 1 12 2zm3 0a10 10 0 0 1 7 7h-7z"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-leaf" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M20 4C10 4 4 8 4 16a5 5 0 0 0 5 5c8 0 12-6 11-17Z"></path>
+            <path d="M6 19c2-4 6-7 11-10"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-activity" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <path d="M3 12h4l3-7 4 14 3-7h4"></path>
+        </symbol>
+
+        <symbol fill="none" id="i-book" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect height="18" rx="2" width="16" x="4" y="3"></rect>
+            <path d="M8 7h8M8 12h8"></path>
+        </symbol>
+
+    </defs>
+</svg>
+
+<!-- MENU LATERAL -->
+
+<div class="mobile-shade" data-close-sidebar=""></div>
+
+<aside aria-label="Menu lateral"
+       class="app-sidebar"
+       id="app-sidebar">
+
+    <a class="app-logo" href="index.html">
+
+        <svg aria-hidden="true" class="app-icon">
+            <use href="#i-cloud"></use>
+        </svg>
+
+        <span>Cloud<strong>FinOps</strong></span>
+
+    </a>
+
+    <div class="sidebar-label">GERENCIAMENTO</div>
+
+    <nav aria-label="Navegação principal"
+         class="side-links">
+
+        <a class="side-link" href="index.html">
+            <svg aria-hidden="true" class="app-icon">
+                <use href="#i-home"></use>
+            </svg>
+            <span>Início</span>
+        </a>
+
+        <a class="side-link" href="costs.html">
+            <svg aria-hidden="true" class="app-icon">
+                <use href="#i-cost"></use>
+            </svg>
+            <span>Custos</span>
+        </a>
+
+        <a class="side-link" href="budgets.html">
+            <svg aria-hidden="true" class="app-icon">
+                <use href="#i-wallet"></use>
+            </svg>
+            <span>Orçamentos</span>
+        </a>
+
+        <a class="side-link" href="anomalies.html">
+            <svg aria-hidden="true" class="app-icon">
+                <use href="#i-alert"></use>
+            </svg>
+            <span>Anomalias</span>
+        </a>
+
+        <a class="side-link" href="recommendations.html">
+            <svg aria-hidden="true" class="app-icon">
+                <use href="#i-bulb"></use>
+            </svg>
+            <span>Recomendações</span>
+        </a>
+
+        <a class="side-link" href="governance.html">
+            <svg aria-hidden="true" class="app-icon">
+                <use href="#i-shield"></use>
+            </svg>
+            <span>Governança</span>
+        </a>
+
+        <a class="side-link" href="calculator.html">
+            <svg aria-hidden="true" class="app-icon">
+                <use href="#i-calculator"></use>
+            </svg>
+            <span>Simulador</span>
+        </a>
+
+        <a class="side-link" href="sobre.html">
+            <svg aria-hidden="true" class="app-icon">
+                <use href="#i-info"></use>
+            </svg>
+            <span>Sobre o projeto</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-foot">
+
+        <span class="pulse"></span>
+
+        Ambiente de demonstração
+
+        <br/>
+
+        <small>Dados sintéticos · FOCUS 1.4</small>
+
+    </div>
+
+</aside>
+
+<!-- CABEÇALHO -->
+
+<header class="app-topbar">
+
+    <button aria-label="Abrir menu"
+            class="mobile-menu icon-button"
+            data-open-sidebar="">
+
+        <svg aria-hidden="true" class="app-icon">
+            <use href="#i-menu"></use>
+        </svg>
+
+    </button>
+
+    <form autocomplete="off"
+          class="quick-search"
+          id="quick-search-form"
+          role="search">
+
+        <svg aria-hidden="true" class="app-icon">
+            <use href="#i-search"></use>
+        </svg>
+
+        <input
+            aria-controls="quick-results"
+            aria-expanded="false"
+            aria-label="Buscar páginas do CloudFinOps"
+            id="quick-search"
+            placeholder="Buscar uma página..."
+            type="search"
+        />
+
+        <div class="quick-results"
+             hidden=""
+             id="quick-results">
+        </div>
+
+    </form>
+
+    <div class="topbar-actions">
+
+        <span class="top-period" id="top-period">
+
+            <svg aria-hidden="true" class="app-icon">
+                <use href="#i-calendar"></use>
+            </svg>
+
+            <span>Dados de demonstração</span>
+
+        </span>
+
+        <a aria-label="Ver anomalias"
+           class="icon-button notification"
+           href="anomalies.html">
+
+            <svg aria-hidden="true" class="app-icon">
+                <use href="#i-bell"></use>
+            </svg>
+
+            <i></i>
+
+        </a>
+
+        <button aria-label="Alternar tema"
+                class="icon-button theme-icon"
+                data-theme-toggle=""
+                title="Alternar tema"
+                type="button">
+
+            <svg aria-hidden="true" class="app-icon">
+                <use href="#i-moon"></use>
+            </svg>
+
+        </button>
+
+        <div class="session app-session"
+             id="session-controls">
+        </div>
+
+    </div>
+
+</header>
+
+<!-- GERENCIAMENTO DE USUÁRIOS E PERMISSÕES -->
+
+<main class="page app-main" id="conteudo">
+
+    <div class="container app-page-content">
+
+        <div class="page__head">
+
+            <h1>Usuários e permissões</h1>
+
+            <p class="page__context"
+               id="users-context">
+                Apenas administradores
+            </p>
+
+        </div>
+
+        <section class="users-panel"
+                 aria-label="Usuários">
+
+            <p class="users-description">
+
+                Gerencie os usuários cadastrados,
+                seus papéis de acesso e os perfis
+                Executivo, FinOps e Engenharia.
+
+                Atribua ou revogue permissões,
+                bloqueie e reative contas conforme
+                a necessidade.
+
+            </p>
+
+            <!-- MENSAGENS DO SISTEMA -->
+
+            <p class="users-message"
+               id="users-message"
+               role="status"
+               aria-live="polite">
+            </p>
+
+            <!-- TABELA DE USUÁRIOS -->
+
+            <div class="users-table-wrap"
+                 id="users-table-area">
+            </div>
+
+            <!-- PAGINAÇÃO -->
+
+            <nav class="users-pager"
+                 aria-label="Paginação de usuários">
+
+                <button type="button"
+                        id="users-prev"
+                        disabled>
+                    Anterior
+                </button>
+
+                <span id="users-pagination"></span>
+
+                <button type="button"
+                        id="users-next"
+                        disabled>
+                    Próxima
+                </button>
+
+            </nav>
+
+        </section>
+
+    </div>
+
+</main>
+
+<!-- #region footer (bloco repetido em todas as telas) -->
 <!-- #endregion footer -->
+
+<!-- SCRIPTS -->
+
 <script src="js/pages/users.js" type="module"></script>
+
 <script src="js/ui/theme-controls.js" type="module"></script>
-<script src="js/ui/app-shell.js" type="module"></script></body>
+
+<script src="js/ui/app-shell.js" type="module"></script>
+
+</body>
 </html>

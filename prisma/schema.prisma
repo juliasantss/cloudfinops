@@ -37,6 +37,7 @@ model User {
   passwordHash String // bcrypt. NUNCA a senha em texto
   role         Role        @default(VIEWER)
   profile      ViewProfile @default(FINOPS)
+  allowedProfiles ViewProfile[] @default([FINOPS])
   jobTitle     String?
   team         String?
   active       Boolean     @default(true)

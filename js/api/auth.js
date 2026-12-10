@@ -1,6 +1,7 @@
 // Arquivo: js/api/auth.js (novo arquivo)
 import {
   post,
+  patch,
   get,
   saveSession,
   clearSession,
@@ -53,4 +54,9 @@ export function canWrite(user = getStoredUser()) {
 
 export function isAdmin(user = getStoredUser()) {
   return user?.role === 'ADMIN';
+}
+export async function updateViewProfile(profile) {
+  const user = unwrapItem(await patch("/auth/me/profile", { profile }));
+  saveSession({ user });
+  return user;
 }

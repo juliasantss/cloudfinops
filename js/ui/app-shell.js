@@ -1,6 +1,6 @@
 /** Navegação e busca local entre telas — sem bibliotecas extras. */
 import { mountSessionControls, getSession } from './profile.js';
-import { isAuthenticated } from '../api/auth.js';
+import { isAuthenticated, isAdmin, fetchProfile } from '../api/auth.js';
 
 // Proteção das páginas privadas.
 const paginaAtual = window.location.pathname.split('/').pop();
@@ -13,11 +13,12 @@ function protegerPagina() {
 }
 
 protegerPagina();
+if (isAuthenticated()) { try { await fetchProfile(); window.dispatchEvent(new CustomEvent("profile:change", { detail: { profile: getSession()?.profile } })); } catch (error) { console.warn("Não foi possível atualizar a sessão", error); } }
 
 window.addEventListener('pageshow', protegerPagina);
 window.addEventListener('cloudfinops:session-expired', protegerPagina);
 const paginas = [
-  { titulo: 'Visão geral', url: 'index.html', palavras: 'dashboard inicio indicadores resumo' },
+  { titulo: 'Visão geral', url: 'dashboard.html', palavras: 'dashboard inicio indicadores resumo' },
   { titulo: 'Custos', url: 'costs.html', palavras: 'servicos despesas historico consumo' },
   { titulo: 'Orçamentos', url: 'budgets.html', palavras: 'metas limite orçamento budget' },
   { titulo: 'Anomalias', url: 'anomalies.html', palavras: 'alertas desvio eventos' },
@@ -26,6 +27,18 @@ const paginas = [
   { titulo: 'Simulador', url: 'calculator.html', palavras: 'comparacao cloud precos cenarios' },
   { titulo: 'Sobre o projeto', url: 'sobre.html', palavras: 'documentacao curso' },
 ];
+
+if (isAdmin()) {
+  paginas.push({ titulo: 'Usuários e permissões', url: 'users.html', palavras: 'admin acesso perfis gerenciamento' });
+  const nav = document.querySelector('.side-links');
+  if (nav) {
+    const link = document.createElement('a');
+    link.className = 'side-link'; link.href = 'users.html';
+    link.textContent = 'Usuários e permissões';
+    if (paginaAtual === 'users.html') link.setAttribute('aria-current', 'page');
+    nav.append(link);
+  }
+}
 
 function normalize(valor) {
   return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

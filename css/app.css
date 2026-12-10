@@ -273,7 +273,9 @@ body {background:var(--bg); color:var(--ink);}
  .app-main{padding:22px 18px 40px}
  .welcome-row{grid-template-columns:1fr}
  .welcome-action{min-height:75px}
- .app-session .session__role,.app-session .session__select{display:none}
+ .app-session .session__select{display:block;max-width:120px}
+ .quick-search{min-width:0}
+ .app-session .session__name{max-width:150px;overflow:hidden;text-overflow:ellipsis}
 }
 @media(max-width:560px){
  .app-main{padding:20px 12px 35px}
@@ -303,3 +305,10 @@ body {background:var(--bg); color:var(--ink);}
  .welcome-action{padding:13px}
  .welcome-row h1{font-size:26px}
 }
+
+/* Perfis visíveis mesmo com a janela dividida. */
+.app-session .session__select{display:block;flex-shrink:0;color:var(--ink);border-color:var(--brand)}
+.quick-search{min-width:0}
+@media(max-width:560px){.app-topbar{flex-wrap:wrap}.quick-search{min-width:90px}.topbar-actions{max-width:100%;flex-wrap:wrap}}
+#users-list fieldset{margin:12px 0;padding:10px;border:1px solid var(--rule);border-radius:8px;display:flex;flex-wrap:wrap;gap:12px}
+#users-list button{margin:8px 6px 0 0}

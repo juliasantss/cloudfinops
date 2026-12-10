@@ -4,8 +4,8 @@
  * perfis de visualização do CloudFinOps.
  *
  * As permissões de acesso são definidas pelo back-end.
- * Os perfis de visualização são apenas preferências
- * de apresentação das informações.
+ * Os perfis de visualização são autorizados pelo administrador;
+ * o papel ADMIN/ANALYST/VIEWER continua controlando as operações.
  */
 
 import {
@@ -17,7 +17,7 @@ import {
 import {
   getCurrentUser,
   isAuthenticated,
-  logout
+  logout, updateViewProfile
 } from '../api/auth.js';
 
 import { el } from './dom.js';
@@ -62,29 +62,25 @@ export async function endSession() {
 // ==========================================
 
 export function getProfileId() {
-  const salvo = localStorage.getItem(
-    PROFILE_STORAGE_KEY
-  );
+  const user = getCurrentUser();
+  const allowed = allowedProfileIds();
+  const selected = user?.profile?.toLowerCase();
+  return allowed.includes(selected) ? selected : (allowed[0] || DEFAULT_PROFILE);
+}
 
-  return salvo && VIEW_PROFILES[salvo]
-    ? salvo
-    : DEFAULT_PROFILE;
+function allowedProfileIds() {
+  const user = getCurrentUser();
+  return (user?.allowedProfiles || []).map(p => p.toLowerCase()).filter(p => VIEW_PROFILES[p]);
 }
 
 export function getProfile() {
   return VIEW_PROFILES[getProfileId()];
 }
 
-export function setProfile(id) {
-  if (!VIEW_PROFILES[id]) return;
-
-  localStorage.setItem(PROFILE_STORAGE_KEY, id);
-
-  window.dispatchEvent(
-    new CustomEvent('profile:change', {
-      detail: { profile: id }
-    })
-  );
+export async function setProfile(id) {
+  if (!allowedProfileIds().includes(id)) return;
+  await updateViewProfile(id.toUpperCase());
+  window.dispatchEvent(new CustomEvent('profile:change', { detail: { profile: id } }));
 }
 
 export function onProfileChange(handler) {
@@ -134,12 +130,14 @@ export function mountSessionControls(container) {
     class: 'session__select',
     'aria-label': 'Perfil de visualização',
     on: {
-      change: (evento) => {
-        setProfile(evento.target.value);
+      change: async (evento) => {
+        const select = evento.target; select.disabled = true;
+        try { await setProfile(select.value); } catch (error) { alert(error.userMessage || error.message); }
+        finally { select.value = getProfileId(); select.disabled = false; }
       }
     }
   },
-    ...Object.entries(VIEW_PROFILES).map(
+    ...Object.entries(VIEW_PROFILES).filter(([id]) => allowedProfileIds().includes(id)).map(
       ([id, cfg]) => el('option', {
         value: id,
         text: cfg.label,
