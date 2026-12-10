@@ -7,6 +7,7 @@
 import { Router } from 'express';
 
 import authRoutes from './auth.routes.js';
+import usersRoutes from './users.routes.js';
 import chargesRoutes from './charges.routes.js';
 import budgetsRoutes from './budgets.routes.js';
 import metricsRoutes from './metrics.routes.js';
@@ -26,6 +27,7 @@ router.get('/health', (_req, res) => {
 });
 
 router.use('/auth', authRoutes);
+router.use('/users', usersRoutes);
 router.use('/charges', chargesRoutes);
 router.use('/budgets', budgetsRoutes);
 router.use('/anomalies', anomaliesRouter);
