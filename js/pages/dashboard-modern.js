@@ -1,3 +1,4 @@
+import { getProfile, onProfileChange } from '../ui/profile.js';
 /** Painel redesenhado. Consome a MESMA API Express do restante do projeto. */
 import { getOverview, listMonthlySeries, listCharges } from '../api/charges.js';
 import { listTagPolicies } from '../api/governance.js';
@@ -201,7 +202,7 @@ function itemLinha({icon,title,description,end,href,tone}) {
 }
 function desenharOrcamentos(){
   const area=$('dash-budgets');
-  const items=payload.orcamentos.slice(0,3);
+  const items=payload.orcamentos.slice(0, getProfile().maxTableRows === 5 ? 2 : getProfile().showTechnicalDetail ? 5 : 3);
   if(!items.length){area.textContent='Nenhum orçamento cadastrado.';return;}
   area.replaceChildren(...items.map((b)=>{
     const usage=Number(b.consumedPct)|| (b.amount?100*Number(b.consumed||0)/Number(b.amount):0);
@@ -217,13 +218,13 @@ function desenharAlertas(){
   const area=$('dash-alerts');
   const list=[...payload.anomalias].sort((a,b)=>String(b.detectedAt||b.date).localeCompare(String(a.detectedAt||a.date)));
   if(!list.length){area.textContent='Nenhuma anomalia detectada.';return;}
-  area.replaceChildren(...list.slice(0,3).map(a=>itemLinha({icon:'alert',title:`${a.serviceName} · ${a.severity}`,description:`${shortDate(a.detectedAt||a.date)} · ${a.provider}`,end:a.monthlyImpact?`+ ${dinheiro(a.monthlyImpact)}/mês`:'',href:'anomalies.html',tone:'alert'})));
+  area.replaceChildren(...list.slice(0, getProfile().maxTableRows === 5 ? 2 : getProfile().showTechnicalDetail ? 5 : 3).map(a=>itemLinha({icon:'alert',title:`${a.serviceName} · ${a.severity}`,description:`${shortDate(a.detectedAt||a.date)} · ${a.provider}`,end:a.monthlyImpact?`+ ${dinheiro(a.monthlyImpact)}/mês`:'',href:'anomalies.html',tone:'alert'})));
 }
 function desenharRecomendacoes(){
   const area=$('dash-recs');
   const list=[...payload.recomendacoes].sort((a,b)=>(b.estimatedMonthlySavings||0)-(a.estimatedMonthlySavings||0));
   if(!list.length){area.textContent='Nenhuma recomendação no período.';return;}
-  area.replaceChildren(...list.slice(0,3).map(r=>itemLinha({icon:'bulb',title:r.title,description:`${r.provider} · economia estimada de ${dinheiro(r.estimatedMonthlySavings)}/mês`,href:'recommendations.html',tone:'positive'})));
+  area.replaceChildren(...list.slice(0, getProfile().maxTableRows === 5 ? 2 : getProfile().showTechnicalDetail ? 5 : 3).map(r=>itemLinha({icon:'bulb',title:r.title,description:`${r.provider} · economia estimada de ${dinheiro(r.estimatedMonthlySavings)}/mês`,href:'recommendations.html',tone:'positive'})));
 }
 function desenharCustos(){
   const area=$('dash-costs'),filter=$('dash-costs-filter');
@@ -257,3 +258,5 @@ function desenharGovernanca(){
 }
 $('dash-chart-mode')?.addEventListener('change',()=>{if(payload)desenharSerie();});
 iniciar();
+
+onProfileChange(() => { if (payload) { desenharOrcamentos(); desenharAlertas(); desenharRecomendacoes(); desenharCustos(); } });

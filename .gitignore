@@ -3,7 +3,6 @@ node_modules/
 package-lock.json.bak
 
 # Variáveis de ambiente — segredos NUNCA vão para o Git
-.env
 .env.local
 .env.*.local
 *.pem
@@ -37,3 +36,5 @@ api/db.backup.json
 dist/
 .cache/
 coverage/
+
+.env

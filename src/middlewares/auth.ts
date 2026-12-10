@@ -31,6 +31,7 @@ const CAMPOS = {
   email: true,
   role: true,
   profile: true,
+  allowedProfiles: true,
   team: true,
   active: true,
 } as const;

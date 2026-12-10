@@ -13,6 +13,7 @@ export type UsuarioAutenticado = {
   email: string;
   role: Role;
   profile: ViewProfile;
+  allowedProfiles: ViewProfile[];
   team: string | null;
   active: boolean;
 };

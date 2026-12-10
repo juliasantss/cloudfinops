@@ -209,3 +209,13 @@ Recursos sem `OwnerTeam` compõem o **custo não atribuível** — o valor que n
 ## Licença
 
 Projeto acadêmico da disciplina de Desenvolvimento Web — CST em Redes de Computadores, IFPB Campus João Pessoa, 2026.2.
+
+### Gerenciamento de usuários e permissões
+
+Entre com uma conta ADMIN e abra **Usuários e permissões** no menu lateral.
+O módulo lista contas cadastradas e permite atribuir ADMIN, ANALYST ou VIEWER,
+revogar privilégios elevados (retorna a VIEWER), revogar todo o acesso (desativa
+ a conta e revoga sessões de renovação) e reativar como VIEWER. O próprio acesso
+administrativo não pode ser alterado nesta tela. O cadastro existente permanece.
+A API protegida oferece GET /api/v1/users e PATCH /api/v1/users/:id
+(com role e/ou active). Não há mudança de schema nem exclusão física de contas.
