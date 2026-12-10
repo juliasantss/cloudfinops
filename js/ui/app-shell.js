@@ -114,3 +114,26 @@ if (session) {
   const firstName = session.name?.trim().split(/\s+/)[0];
   if (title && firstName) title.textContent = `Olá, ${firstName}!`;
 }
+
+
+// Gestão de usuários: link visível apenas para ADMIN; a API também valida o papel.
+if (session?.role === 'ADMIN') {
+  const navAdmin = document.querySelector('nav.side-links');
+  if (navAdmin && !navAdmin.querySelector('a[href="users.html"]')) {
+    const link = document.createElement('a');
+    link.href = 'users.html';
+    link.className = 'side-link';
+    if (paginaAtual === 'users.html') link.setAttribute('aria-current', 'page');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.classList.add('app-icon');
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#i-users');
+    svg.appendChild(use);
+    const rotulo = document.createElement('span');
+    rotulo.textContent = 'Usuários';
+    link.append(svg, rotulo);
+    const sobre = navAdmin.querySelector('a[href="sobre.html"]');
+    navAdmin.insertBefore(link, sobre);
+  }
+}
